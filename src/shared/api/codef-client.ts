@@ -1,60 +1,80 @@
-import { getEnv } from '@/shared/config/env'
+import crypto from 'crypto'
+import { codefConfig } from '@/shared/config/codef'
 
-const CODEF_BASE_URL = 'https://development.codef.io'
-const CODEF_TOKEN_URL = 'https://oauth.codef.io/oauth/token'
+let cachedToken: { accessToken: string; expiresAt: number } | null = null
 
-let cachedToken: { token: string; expiresAt: number } | null = null
-
-async function getAccessToken(): Promise<string> {
+export async function getAccessToken(): Promise<string> {
   if (cachedToken && Date.now() < cachedToken.expiresAt) {
-    return cachedToken.token
+    return cachedToken.accessToken
   }
 
-  const env = getEnv()
-  const credentials = Buffer.from(
-    `${env.CODEF_CLIENT_ID}:${env.CODEF_CLIENT_SECRET}`
-  ).toString('base64')
+  const { clientId, clientSecret, oauthUrl } = codefConfig
+  const auth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64')
 
-  const response = await fetch(CODEF_TOKEN_URL, {
+  const res = await fetch(`${oauthUrl}/oauth/token`, {
     method: 'POST',
     headers: {
+      Authorization: `Basic ${auth}`,
       'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: `Basic ${credentials}`,
     },
     body: 'grant_type=client_credentials&scope=read',
   })
 
-  if (!response.ok) {
-    throw new Error(`Codef token request failed: ${response.status}`)
+  if (!res.ok) {
+    throw new Error(`Codef OAuth failed: ${res.status}`)
   }
 
-  const data = await response.json()
+  const data = await res.json()
   cachedToken = {
-    token: data.access_token,
-    expiresAt: Date.now() + data.expires_in * 1000 - 60000,
+    accessToken: data.access_token,
+    expiresAt: Date.now() + (data.expires_in - 60) * 1000,
   }
-  return cachedToken.token
+
+  return cachedToken.accessToken
 }
 
-export async function codefRequest<T>(
-  path: string,
-  body: Record<string, unknown>
-): Promise<T> {
-  const token = await getAccessToken()
+export function encryptRSA(data: string): string {
+  const { publicKey } = codefConfig
+  const key = `-----BEGIN PUBLIC KEY-----\n${publicKey}\n-----END PUBLIC KEY-----`
+  const encrypted = crypto.publicEncrypt(
+    { key, padding: crypto.constants.RSA_PKCS1_PADDING },
+    Buffer.from(data)
+  )
+  return encrypted.toString('base64')
+}
 
-  const response = await fetch(`${CODEF_BASE_URL}${path}`, {
+export async function codefRequest<T>(path: string, body: Record<string, unknown>): Promise<T> {
+  const token = await getAccessToken()
+  const { apiUrl } = codefConfig
+
+  const res = await fetch(`${apiUrl}${path}`, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
   })
 
-  if (!response.ok) {
-    throw new Error(`Codef API error: ${response.status}`)
+  if (res.status === 401) {
+    cachedToken = null
+    const retryToken = await getAccessToken()
+    const retry = await fetch(`${apiUrl}${path}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${retryToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    })
+    return decodeResponse<T>(retry)
   }
 
-  const result = await response.json()
-  return result.data as T
+  return decodeResponse<T>(res)
+}
+
+async function decodeResponse<T>(res: Response): Promise<T> {
+  const text = await res.text()
+  const decoded = decodeURIComponent(text)
+  return JSON.parse(decoded) as T
 }
