@@ -1,0 +1,22 @@
+{
+  "allowedTools": [
+    "Bash(npm *)",
+    "Bash(npx *)",
+    "Bash(cd *)",
+    "Bash(echo *)",
+    "Bash(gh *)",
+    "Bash(git *)",
+    "Bash(find *)",
+    "Bash(grep *)",
+    "Bash(cat *)",
+    "Bash(ls *)",
+    "Bash(mkdir *)",
+    "Bash(rm *)",
+    "Bash(mv *)",
+    "Bash(cp *)",
+    "Edit(**)",
+    "Write(**)",
+    "Read(**)"
+  ],
+  "plansDirectory": "./.claude/plans"
+}
