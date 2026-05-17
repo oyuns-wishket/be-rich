@@ -1,2 +1,56 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+
+@theme {
+  --color-txt-primary: rgba(255, 255, 255, 0.92);
+  --color-txt-secondary: rgba(255, 255, 255, 0.4);
+  --color-txt-negative: #fca5a5;
+  --color-txt-positive: #6ee7b7;
+
+  --color-glass-bg: rgba(255, 255, 255, 0.08);
+  --color-glass-sm-bg: rgba(255, 255, 255, 0.06);
+  --color-glass-seg-bg: rgba(255, 255, 255, 0.05);
+
+  --color-glass-border: rgba(255, 255, 255, 0.15);
+  --color-glass-sm-border: rgba(255, 255, 255, 0.12);
+  --color-glass-seg-border: rgba(255, 255, 255, 0.1);
+
+  --color-glass-highlight: rgba(255, 255, 255, 0.18);
+  --color-glass-sm-highlight: rgba(255, 255, 255, 0.12);
+  --color-glass-seg-highlight: rgba(255, 255, 255, 0.08);
+
+  --color-glass-hover: rgba(255, 255, 255, 0.1);
+  --color-row-hover: rgba(255, 255, 255, 0.03);
+
+  --color-divider: rgba(255, 255, 255, 0.05);
+  --color-divider-strong: rgba(255, 255, 255, 0.06);
+
+  --color-checkbox-from: #6366f1;
+  --color-checkbox-to: #818cf8;
+
+  --color-domain-bank: #60a5fa;
+  --color-domain-securities: #a78bfa;
+  --color-domain-insurance: #fbbf24;
+  --color-domain-card: #f87171;
+
+  --color-tag-food: #fdba74;
+  --color-tag-transport: #93c5fd;
+  --color-tag-subscription: #c4b5fd;
+  --color-tag-income: #6ee7b7;
+  --color-tag-shopping: #f9a8d4;
+  --color-tag-insurance: #d1d5db;
+
+  --color-tag-bg: rgba(255, 255, 255, 0.06);
+  --color-tag-border: rgba(255, 255, 255, 0.06);
+
+  --color-blob-1: rgba(167, 139, 250, 0.25);
+  --color-blob-2: rgba(96, 165, 250, 0.22);
+  --color-blob-3: rgba(110, 231, 183, 0.22);
+  --color-blob-4: rgba(251, 191, 36, 0.15);
+  --color-blob-5: rgba(244, 114, 182, 0.15);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
