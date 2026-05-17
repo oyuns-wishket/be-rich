@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware'
 type ConnectedInstitution = {
   code: string
   name: string
-  businessType: 'BK' | 'CD'
+  businessType: 'BK' | 'CD' | 'ST' | 'IS'
 }
 
 type ConnectState = {

@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/shared/ui'
-import { BANKS, CARDS, type Institution } from '@/shared/config/institutions'
+import { BANKS, CARDS, SECURITIES, INSURANCES, type Institution } from '@/shared/config/institutions'
 
 type InstitutionPickerProps = {
   onSelect: (institution: Institution) => void
@@ -13,6 +13,8 @@ export function InstitutionPicker({ onSelect, disabledCodes = [] }: InstitutionP
     <div className="space-y-6">
       <Section title="은행" institutions={BANKS} onSelect={onSelect} disabledCodes={disabledCodes} />
       <Section title="카드" institutions={CARDS} onSelect={onSelect} disabledCodes={disabledCodes} />
+      <Section title="증권" institutions={SECURITIES} onSelect={onSelect} disabledCodes={disabledCodes} />
+      <Section title="보험" institutions={INSURANCES} onSelect={onSelect} disabledCodes={disabledCodes} />
     </div>
   )
 }
@@ -51,9 +53,11 @@ function Section({
                 <div
                   className="w-2 h-2 rounded-full"
                   style={{
-                    backgroundColor: inst.businessType === 'BK'
-                      ? 'var(--color-domain-bank)'
-                      : 'var(--color-domain-card)',
+                    backgroundColor:
+                      inst.businessType === 'BK' ? 'var(--color-domain-bank)' :
+                      inst.businessType === 'CD' ? 'var(--color-domain-card)' :
+                      inst.businessType === 'ST' ? 'var(--color-domain-securities)' :
+                      'var(--color-domain-insurance)',
                   }}
                 />
                 <span className="text-[13px] font-medium text-[var(--color-txt-primary)]">

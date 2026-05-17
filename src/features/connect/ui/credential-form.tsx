@@ -28,9 +28,11 @@ export function CredentialForm({ institution, onSubmit, onCancel, isLoading, err
         <div
           className="w-2.5 h-2.5 rounded-full"
           style={{
-            backgroundColor: institution.businessType === 'BK'
-              ? 'var(--color-domain-bank)'
-              : 'var(--color-domain-card)',
+            backgroundColor:
+              institution.businessType === 'BK' ? 'var(--color-domain-bank)' :
+              institution.businessType === 'CD' ? 'var(--color-domain-card)' :
+              institution.businessType === 'ST' ? 'var(--color-domain-securities)' :
+              'var(--color-domain-insurance)',
           }}
         />
         <h3 className="text-[16px] font-bold text-[var(--color-txt-primary)]">

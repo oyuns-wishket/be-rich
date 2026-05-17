@@ -1,1 +1,1 @@
-export type { InsuranceContract } from './model/types'
+export type { InsuranceContractSummary } from './model/types'

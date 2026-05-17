@@ -78,13 +78,17 @@ export default function DashboardPage() {
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set())
 
   const { connectedId, institutions } = useConnectStore()
-  const { transactions, bankAccounts, totalBalance, isLoading, error, fetchAll } = useDashboardStore()
+  const { transactions, bankAccounts, securitiesAccounts, insuranceContracts, totalBalance, securitiesTotal, insuranceTotal, isLoading, error, fetchAll } = useDashboardStore()
 
   const loadData = useCallback(() => {
     if (!connectedId || institutions.length === 0) return
-    const bankOrgs = institutions.filter((i) => i.businessType === 'BK').map((i) => i.code)
-    const cardOrgs = institutions.filter((i) => i.businessType === 'CD').map((i) => i.code)
-    fetchAll(connectedId, bankOrgs, cardOrgs)
+    const orgsByType: Record<string, string[]> = {}
+    for (const inst of institutions) {
+      const bt = inst.businessType
+      if (!orgsByType[bt]) orgsByType[bt] = []
+      orgsByType[bt].push(inst.code)
+    }
+    fetchAll(connectedId, orgsByType)
   }, [connectedId, institutions, fetchAll])
 
   useEffect(() => {
@@ -179,8 +183,14 @@ export default function DashboardPage() {
         <SummaryCard label="은행" dotColor="var(--color-domain-bank)">
           {hasData ? formatKRW(bankTotal) : '—'}
         </SummaryCard>
-        <SummaryCard label="증권" dotColor="var(--color-domain-securities)">—</SummaryCard>
-        <SummaryCard label="보험" dotColor="var(--color-domain-insurance)">—</SummaryCard>
+        <SummaryCard label="증권" dotColor="var(--color-domain-securities)">
+          {securitiesAccounts.length > 0 ? (
+            <span className="text-[var(--color-txt-positive)]">{formatKRW(securitiesTotal)}</span>
+          ) : '—'}
+        </SummaryCard>
+        <SummaryCard label="보험" dotColor="var(--color-domain-insurance)">
+          {insuranceContracts.length > 0 ? formatKRW(insuranceTotal) : '—'}
+        </SummaryCard>
         <SummaryCard label="카드" dotColor="var(--color-domain-card)">
           {hasData ? (
             <span className={cardTotal < 0 ? 'text-[var(--color-txt-negative)]' : ''}>

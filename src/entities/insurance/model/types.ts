@@ -1,11 +1,13 @@
-export interface InsuranceContract {
-  companyName: string
+export type InsuranceContractSummary = {
+  organization: string
+  organizationName: string
+  contractNo: string
   productName: string
-  contractNumber: string
-  contractStatus: string
-  premium: number
-  paymentCycle: string
-  startDate: string
-  endDate: string
-  totalPaid: number
+  status: string
+  paidAmount: number
+  refundAmount: number
+  monthlyPremium: number
+  contractDate: string
+  expiryDate: string
+  domain: 'insurance'
 }

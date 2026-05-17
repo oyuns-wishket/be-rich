@@ -3,6 +3,8 @@
 import { create } from 'zustand'
 import type { BankAccount, AccountTransaction } from '@/entities/account'
 import type { CardTransaction } from '@/entities/card'
+import type { SecuritiesAccountSummary } from '@/entities/security'
+import type { InsuranceContractSummary } from '@/entities/insurance'
 import { getInstitution } from '@/shared/config/institutions'
 
 export type UnifiedTransaction = (AccountTransaction | CardTransaction) & {
@@ -11,22 +13,32 @@ export type UnifiedTransaction = (AccountTransaction | CardTransaction) & {
 
 type DashboardState = {
   bankAccounts: BankAccount[]
+  securitiesAccounts: SecuritiesAccountSummary[]
+  insuranceContracts: InsuranceContractSummary[]
   transactions: UnifiedTransaction[]
   isLoading: boolean
   error: string | null
   totalBalance: number
+  securitiesTotal: number
+  insuranceTotal: number
   fetchBankData: (connectedId: string, organizations: string[]) => Promise<void>
   fetchCardData: (connectedId: string, organizations: string[]) => Promise<void>
-  fetchAll: (connectedId: string, bankOrgs: string[], cardOrgs: string[]) => Promise<void>
+  fetchSecuritiesData: (connectedId: string, organizations: string[]) => Promise<void>
+  fetchInsuranceData: (connectedId: string, organizations: string[]) => Promise<void>
+  fetchAll: (connectedId: string, orgsByType: Record<string, string[]>) => Promise<void>
   clear: () => void
 }
 
 export const useDashboardStore = create<DashboardState>((set, get) => ({
   bankAccounts: [],
+  securitiesAccounts: [],
+  insuranceContracts: [],
   transactions: [],
   isLoading: false,
   error: null,
   totalBalance: 0,
+  securitiesTotal: 0,
+  insuranceTotal: 0,
 
   fetchBankData: async (connectedId, organizations) => {
     const allAccounts: BankAccount[] = []
@@ -89,12 +101,11 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
       }
     }
 
-    const totalBalance = allAccounts.reduce((sum, a) => sum + a.balance, 0)
-
+    const bankTotal = allAccounts.reduce((sum, a) => sum + a.balance, 0)
     set((state) => ({
       bankAccounts: allAccounts,
       transactions: [...state.transactions.filter((t) => t.domain !== 'bank'), ...allTransactions],
-      totalBalance: totalBalance + state.transactions.filter((t) => t.domain === 'card').reduce((s, t) => s + t.amount, 0),
+      totalBalance: bankTotal + state.securitiesTotal + state.insuranceTotal,
     }))
   },
 
@@ -135,14 +146,96 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     }))
   },
 
-  fetchAll: async (connectedId, bankOrgs, cardOrgs) => {
+  fetchSecuritiesData: async (connectedId, organizations) => {
+    const allAccounts: SecuritiesAccountSummary[] = []
+
+    for (const org of organizations) {
+      const inst = getInstitution(org)
+      const orgName = inst?.name ?? org
+
+      const res = await fetch('/api/codef/securities', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ connectedId, organization: org }),
+      })
+
+      if (res.ok) {
+        const { accounts } = await res.json()
+        for (const acc of accounts ?? []) {
+          allAccounts.push({
+            organization: org,
+            organizationName: orgName,
+            account: acc.resAccount ?? '',
+            accountName: acc.resAccountName ?? '',
+            totalEvaluation: Number(acc.resTotalEvalAmt) || 0,
+            totalBalance: Number(acc.resTotalBalance ?? acc.resAccountBalance) || 0,
+            profitRate: Number(acc.resTotalProfitRate) || 0,
+            profitAmount: Number(acc.resTotalProfitAmt) || 0,
+            domain: 'securities' as const,
+          })
+        }
+      }
+    }
+
+    const securitiesTotal = allAccounts.reduce((sum, a) => sum + a.totalEvaluation, 0)
+    set((state) => ({
+      securitiesAccounts: allAccounts,
+      securitiesTotal,
+      totalBalance: state.bankAccounts.reduce((s, a) => s + a.balance, 0) + securitiesTotal + state.insuranceTotal,
+    }))
+  },
+
+  fetchInsuranceData: async (connectedId, organizations) => {
+    const allContracts: InsuranceContractSummary[] = []
+
+    for (const org of organizations) {
+      const inst = getInstitution(org)
+      const orgName = inst?.name ?? org
+
+      const res = await fetch('/api/codef/insurance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ connectedId, organization: org }),
+      })
+
+      if (res.ok) {
+        const { contracts } = await res.json()
+        for (const ct of contracts ?? []) {
+          allContracts.push({
+            organization: org,
+            organizationName: orgName,
+            contractNo: ct.resContractNo ?? '',
+            productName: ct.resProductName ?? '',
+            status: ct.resContractStatus ?? '',
+            paidAmount: Number(ct.resPaidAmount) || 0,
+            refundAmount: Number(ct.resRefundAmount) || 0,
+            monthlyPremium: Number(ct.resMonthlyPremium) || 0,
+            contractDate: ct.resContractDate ?? '',
+            expiryDate: ct.resExpiryDate ?? '',
+            domain: 'insurance' as const,
+          })
+        }
+      }
+    }
+
+    const insuranceTotal = allContracts.reduce((sum, c) => sum + c.refundAmount, 0)
+    set((state) => ({
+      insuranceContracts: allContracts,
+      insuranceTotal,
+      totalBalance: state.bankAccounts.reduce((s, a) => s + a.balance, 0) + state.securitiesTotal + insuranceTotal,
+    }))
+  },
+
+  fetchAll: async (connectedId, orgsByType) => {
     set({ isLoading: true, error: null })
     try {
       const store = get()
-      await Promise.all([
-        bankOrgs.length > 0 ? store.fetchBankData(connectedId, bankOrgs) : Promise.resolve(),
-        cardOrgs.length > 0 ? store.fetchCardData(connectedId, cardOrgs) : Promise.resolve(),
-      ])
+      const promises: Promise<void>[] = []
+      if (orgsByType.BK?.length) promises.push(store.fetchBankData(connectedId, orgsByType.BK))
+      if (orgsByType.CD?.length) promises.push(store.fetchCardData(connectedId, orgsByType.CD))
+      if (orgsByType.ST?.length) promises.push(store.fetchSecuritiesData(connectedId, orgsByType.ST))
+      if (orgsByType.IS?.length) promises.push(store.fetchInsuranceData(connectedId, orgsByType.IS))
+      await Promise.all(promises)
     } catch (err) {
       set({ error: err instanceof Error ? err.message : '데이터 조회 중 오류가 발생했습니다.' })
     } finally {
@@ -150,5 +243,15 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     }
   },
 
-  clear: () => set({ bankAccounts: [], transactions: [], isLoading: false, error: null, totalBalance: 0 }),
+  clear: () => set({
+    bankAccounts: [],
+    securitiesAccounts: [],
+    insuranceContracts: [],
+    transactions: [],
+    isLoading: false,
+    error: null,
+    totalBalance: 0,
+    securitiesTotal: 0,
+    insuranceTotal: 0,
+  }),
 }))

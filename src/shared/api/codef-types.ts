@@ -89,3 +89,50 @@ export const CardApprovalListResponseSchema = z.object({
     }),
   ]),
 })
+
+export const SecuritiesAccountSchema = z.object({
+  resAccount: z.string(),
+  resAccountName: z.string().optional(),
+  resAccountBalance: z.string().optional(),
+  resTotalBalance: z.string().optional(),
+  resTotalEvalAmt: z.string().optional(),
+  resTotalProfitRate: z.string().optional(),
+  resTotalProfitAmt: z.string().optional(),
+})
+
+export type SecuritiesAccount = z.infer<typeof SecuritiesAccountSchema>
+
+export const SecuritiesResponseSchema = z.object({
+  result: CodefResultSchema,
+  data: z.union([
+    z.array(SecuritiesAccountSchema),
+    z.object({
+      resAccountList: z.array(SecuritiesAccountSchema).optional(),
+    }),
+    SecuritiesAccountSchema,
+  ]),
+})
+
+export const InsuranceContractSchema = z.object({
+  resContractNo: z.string().optional(),
+  resProductName: z.string().optional(),
+  resContractStatus: z.string().optional(),
+  resPaidAmount: z.string().optional(),
+  resRefundAmount: z.string().optional(),
+  resMonthlyPremium: z.string().optional(),
+  resContractDate: z.string().optional(),
+  resExpiryDate: z.string().optional(),
+})
+
+export type InsuranceContract = z.infer<typeof InsuranceContractSchema>
+
+export const InsuranceResponseSchema = z.object({
+  result: CodefResultSchema,
+  data: z.union([
+    z.array(InsuranceContractSchema),
+    z.object({
+      resInsuranceList: z.array(InsuranceContractSchema).optional(),
+    }),
+    InsuranceContractSchema,
+  ]),
+})

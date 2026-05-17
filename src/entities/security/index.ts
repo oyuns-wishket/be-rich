@@ -1,1 +1,1 @@
-export type { SecurityHolding, SecuritiesAccount } from './model/types'
+export type { SecuritiesAccountSummary } from './model/types'

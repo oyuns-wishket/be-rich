@@ -53,9 +53,11 @@ export function ConnectedList() {
               <div
                 className="w-2 h-2 rounded-full"
                 style={{
-                  backgroundColor: inst.businessType === 'BK'
-                    ? 'var(--color-domain-bank)'
-                    : 'var(--color-domain-card)',
+                  backgroundColor:
+                    inst.businessType === 'BK' ? 'var(--color-domain-bank)' :
+                    inst.businessType === 'CD' ? 'var(--color-domain-card)' :
+                    inst.businessType === 'ST' ? 'var(--color-domain-securities)' :
+                    'var(--color-domain-insurance)',
                 }}
               />
               <span className="text-[13px] font-medium text-[var(--color-txt-primary)]">

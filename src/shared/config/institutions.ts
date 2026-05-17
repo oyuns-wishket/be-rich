@@ -1,4 +1,4 @@
-export type BusinessType = 'BK' | 'CD'
+export type BusinessType = 'BK' | 'CD' | 'ST' | 'IS'
 
 export type Institution = {
   code: string
@@ -30,7 +30,25 @@ export const CARDS: Institution[] = [
   { code: '0311', name: 'NH농협카드', businessType: 'CD', loginType: '1' },
 ]
 
-export const ALL_INSTITUTIONS = [...BANKS, ...CARDS]
+export const SECURITIES: Institution[] = [
+  { code: '0240', name: '삼성증권', businessType: 'ST', loginType: '1' },
+  { code: '0243', name: 'KB증권', businessType: 'ST', loginType: '1' },
+  { code: '0247', name: 'NH투자증권', businessType: 'ST', loginType: '1' },
+  { code: '0238', name: '미래에셋증권', businessType: 'ST', loginType: '1' },
+  { code: '0244', name: '한국투자증권', businessType: 'ST', loginType: '1' },
+  { code: '0261', name: '키움증권', businessType: 'ST', loginType: '1' },
+]
+
+export const INSURANCES: Institution[] = [
+  { code: '0060', name: '삼성생명', businessType: 'IS', loginType: '1' },
+  { code: '0061', name: '한화생명', businessType: 'IS', loginType: '1' },
+  { code: '0062', name: '교보생명', businessType: 'IS', loginType: '1' },
+  { code: '0063', name: 'DB손해보험', businessType: 'IS', loginType: '1' },
+  { code: '0064', name: '현대해상', businessType: 'IS', loginType: '1' },
+  { code: '0065', name: 'KB손해보험', businessType: 'IS', loginType: '1' },
+]
+
+export const ALL_INSTITUTIONS = [...BANKS, ...CARDS, ...SECURITIES, ...INSURANCES]
 
 export function getInstitution(code: string): Institution | undefined {
   return ALL_INSTITUTIONS.find((i) => i.code === code)
