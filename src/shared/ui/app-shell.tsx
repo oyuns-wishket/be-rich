@@ -11,8 +11,8 @@ type AppShellProps = {
 
 export function AppShell({ title, date, action, children, className }: AppShellProps) {
   return (
-    <div className={cn('max-w-[920px] mx-auto px-6 py-10 relative z-1', className)}>
-      <header className="flex justify-between items-center mb-6">
+    <div className={cn('max-w-[920px] mx-auto px-4 sm:px-6 lg:px-0 py-10 relative z-1', className)}>
+      <header className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <h1 className="text-[22px] font-bold text-[var(--color-txt-primary)]">{title}</h1>
         <div className="flex items-center gap-3">
           {date && (

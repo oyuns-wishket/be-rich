@@ -222,7 +222,7 @@ export default function DashboardPage() {
       </GlassCard>
     ),
     summary: (
-      <div className="grid grid-cols-4 gap-2.5 mb-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
         <SummaryCard label="은행" dotColor="var(--color-domain-bank)">
           {hasData ? formatKRW(bankTotal) : '—'}
         </SummaryCard>
@@ -248,7 +248,7 @@ export default function DashboardPage() {
     ),
     transactions: (
       <>
-        <div className="flex items-center gap-3 mb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-3">
           <SegmentedControl
             segments={SEGMENTS}
             activeIndex={activeSegment}
@@ -291,7 +291,7 @@ export default function DashboardPage() {
         </GlassCard>
 
         {displayRows.length > 0 && (
-          <div className="flex justify-between items-center px-1 py-3.5 mt-3.5">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 px-1 py-3.5 mt-3.5">
             <div className="flex gap-1.5 flex-wrap">
               {DEFAULT_TAG_OPTIONS.filter((opt) => opt.category !== 'income').map((opt) => {
                 const total = displayRows

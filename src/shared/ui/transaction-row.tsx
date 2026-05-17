@@ -28,7 +28,7 @@ export function TransactionRow({ data, checked, onCheckedChange, onTagClick, tag
   return (
     <div
       className={cn(
-        'flex items-center px-5 py-3.5',
+        'flex items-center min-w-0 px-5 py-3.5',
         'border-b-[0.5px] border-[var(--color-divider)]',
         'transition-colors duration-150',
         'hover:bg-[var(--color-row-hover)]',
