@@ -2,3 +2,5 @@ export { useDashboardStore, type UnifiedTransaction } from './model/dashboard-st
 export { SpendingChart } from './ui/spending-chart'
 export { usePeriodStore, type PeriodType } from './model/period-store'
 export { PeriodFilter } from './ui/period-filter'
+export { useWidgetStore, type WidgetId } from './model/widget-store'
+export { DraggableWidget } from './ui/draggable-widget'
