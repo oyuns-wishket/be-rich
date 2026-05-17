@@ -22,8 +22,8 @@ import {
   type UnifiedTransaction,
   type WidgetId,
 } from '@/features/dashboard'
-import { useTagStore, DEFAULT_TAG_OPTIONS } from '@/features/transactions'
-import { TagPicker } from '@/features/transactions'
+import { useLabelStore, useCategoryStore, DEFAULT_CATEGORIES } from '@/features/labeling'
+import { isMockMode, generateMockLabels } from '@/shared/mock'
 import { formatKRW } from '@/shared/lib/format'
 
 const SEGMENTS = ['전체', '은행', '카드', '증권', '보험']
@@ -35,13 +35,22 @@ const DOMAIN_FILTER: Record<number, string | null> = {
   4: 'insurance',
 }
 
-const TAG_COLORS: Record<string, string> = {
+const CATEGORY_COLORS: Record<string, string> = {
   food: '#fdba74',
+  cafe: '#a78bfa',
   transport: '#93c5fd',
+  housing: '#fbbf24',
+  telecom: '#6ee7b7',
   subscription: '#c4b5fd',
-  income: '#6ee7b7',
-  shopping: '#f9a8d4',
+  medical: '#f9a8d4',
+  shopping: '#f472b6',
+  culture: '#fb923c',
+  education: '#34d399',
   insurance: '#d1d5db',
+  salary: '#6ee7b7',
+  'side-income': '#86efac',
+  investment: '#fbbf24',
+  other: '#9ca3af',
 }
 
 function toTransactionRowData(tx: UnifiedTransaction): TransactionRowData {
@@ -96,7 +105,6 @@ function LogoutButton() {
 export default function DashboardPage() {
   const [activeSegment, setActiveSegment] = useState(0)
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set())
-  const [tagPickerId, setTagPickerId] = useState<string | null>(null)
   const [dragIndex, setDragIndex] = useState<number | null>(null)
   const [overIndex, setOverIndex] = useState<number | null>(null)
 
@@ -104,7 +112,8 @@ export default function DashboardPage() {
   const { transactions, bankAccounts, securitiesAccounts, insuranceContracts, totalBalance, securitiesTotal, insuranceTotal, isLoading, error, fetchAll } = useDashboardStore()
   const { getDateRange } = usePeriodStore()
   const { order, moveWidget } = useWidgetStore()
-  const tagStore = useTagStore()
+  const labelStore = useLabelStore()
+  const { getCategoryLabel } = useCategoryStore()
 
   const loadData = useCallback(() => {
     if (!connectedId || institutions.length === 0) return
@@ -120,6 +129,24 @@ export default function DashboardPage() {
   useEffect(() => {
     loadData()
   }, [loadData])
+
+  useEffect(() => {
+    if (!isMockMode()) return
+    if (connectedId) return
+    const store = useConnectStore.getState()
+    store.setConnectedId('mock-connected-id', { code: '0004', name: '국민은행', businessType: 'BK' })
+    store.addInstitution({ code: '0306', name: '신한카드', businessType: 'CD' })
+    store.addInstitution({ code: '0247', name: '삼성증권', businessType: 'ST' })
+    store.addInstitution({ code: '0050', name: '삼성화재', businessType: 'IS' })
+  }, [connectedId])
+
+  useEffect(() => {
+    if (!isMockMode()) return
+    if (transactions.length === 0) return
+    const { labels, bulkSetLabels } = useLabelStore.getState()
+    if (Object.keys(labels).length > 0) return
+    bulkSetLabels(generateMockLabels())
+  }, [transactions.length])
 
   const domainFilter = DOMAIN_FILTER[activeSegment]
   const dateRange = getDateRange()
@@ -145,10 +172,10 @@ export default function DashboardPage() {
 
   const displayRows = filteredTransactions.map((tx) => {
     const row = toTransactionRowData(tx)
-    const tag = tagStore.tags[tx.id]
-    if (tag) {
-      row.tagCategory = tag.category
-      row.tagLabel = tag.label
+    const label = labelStore.labels[tx.id]
+    if (label) {
+      row.tagCategory = label.category
+      row.tagLabel = getCategoryLabel(label.category)
     }
     return row
   })
@@ -172,16 +199,19 @@ export default function DashboardPage() {
     .reduce((sum, t) => sum + t.amount, 0)
 
   const spendingData = useMemo(() => {
-    return DEFAULT_TAG_OPTIONS
-      .filter((opt) => opt.category !== 'income')
-      .map((opt) => ({
-        category: opt.category,
-        label: opt.label,
+    const expenseCategories = DEFAULT_CATEGORIES.filter(
+      (c) => !['salary', 'side-income', 'investment'].includes(c.id)
+    )
+    return expenseCategories
+      .map((cat) => ({
+        category: cat.id,
+        label: cat.label,
         amount: displayRows
-          .filter((t) => t.tagCategory === opt.category)
+          .filter((t) => t.tagCategory === cat.id)
           .reduce((sum, t) => sum + Math.abs(t.amount), 0),
-        color: TAG_COLORS[opt.category] ?? '#999',
+        color: CATEGORY_COLORS[cat.id] ?? '#999',
       }))
+      .filter((d) => d.amount > 0)
   }, [displayRows])
 
   const hasData = institutions.length > 0
@@ -263,7 +293,7 @@ export default function DashboardPage() {
             <div className="w-5" />
             <div className="flex-1">내역</div>
             <div className="w-28 text-right">금액</div>
-            <div className="w-14 text-center">태그</div>
+            <div className="w-14 text-center">라벨</div>
           </div>
           {displayRows.length === 0 ? (
             <div className="px-5 py-8 text-center text-[13px] text-[var(--color-txt-secondary)]">
@@ -276,15 +306,6 @@ export default function DashboardPage() {
                 data={tx}
                 checked={checkedIds.has(tx.id)}
                 onCheckedChange={(checked) => toggleChecked(tx.id, checked)}
-                onTagClick={() => setTagPickerId(tagPickerId === tx.id ? null : tx.id)}
-                tagSlot={
-                  tagPickerId === tx.id ? (
-                    <TagPicker
-                      transactionId={tx.id}
-                      onClose={() => setTagPickerId(null)}
-                    />
-                  ) : null
-                }
               />
             ))
           )}
@@ -293,18 +314,12 @@ export default function DashboardPage() {
         {displayRows.length > 0 && (
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 px-1 py-3.5 mt-3.5">
             <div className="flex gap-1.5 flex-wrap">
-              {DEFAULT_TAG_OPTIONS.filter((opt) => opt.category !== 'income').map((opt) => {
-                const total = displayRows
-                  .filter((t) => t.tagCategory === opt.category)
-                  .reduce((sum, t) => sum + Math.abs(t.amount), 0)
-                if (total === 0) return null
-                return (
-                  <GlassCard key={opt.label} variant="sm" className="px-3 py-1.5 text-[11px] font-medium text-[var(--color-txt-secondary)]">
-                    {opt.label}{' '}
-                    <strong className="font-bold text-[rgba(255,255,255,0.88)]">{formatKRW(total)}</strong>
-                  </GlassCard>
-                )
-              })}
+              {spendingData.map((data) => (
+                <GlassCard key={data.label} variant="sm" className="px-3 py-1.5 text-[11px] font-medium text-[var(--color-txt-secondary)]">
+                  {data.label}{' '}
+                  <strong className="font-bold text-[rgba(255,255,255,0.88)]">{formatKRW(data.amount)}</strong>
+                </GlassCard>
+              ))}
             </div>
             <div className="text-right">
               <div className="text-[11px] text-[var(--color-txt-secondary)] mb-0.5">체크한 항목 합계</div>

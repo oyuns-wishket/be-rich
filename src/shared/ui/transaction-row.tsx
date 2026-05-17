@@ -2,7 +2,6 @@
 
 import { GlassCheckbox } from './glass-checkbox'
 import { AmountText } from './amount-text'
-import { Tag, type TagCategory } from './tag'
 import { cn } from './cn'
 
 export type TransactionRowData = {
@@ -11,7 +10,7 @@ export type TransactionRowData = {
   meta: string
   amount: number
   dotColor: string
-  tagCategory?: TagCategory
+  tagCategory?: string
   tagLabel?: string
 }
 
@@ -44,19 +43,29 @@ export function TransactionRow({ data, checked, onCheckedChange, onTagClick, tag
       </div>
       <AmountText amount={data.amount} className="mr-3.5 text-sm" />
       <div className="relative">
-        <button
-          type="button"
-          onClick={onTagClick}
-          className="cursor-pointer hover:opacity-80 transition-opacity"
-        >
-          {data.tagCategory && data.tagLabel ? (
-            <Tag category={data.tagCategory}>{data.tagLabel}</Tag>
-          ) : (
-            <span className="text-[11px] text-[var(--color-txt-secondary)] px-2 py-0.5 rounded-full border-[0.5px] border-dashed border-[rgba(255,255,255,0.15)]">
-              + 태그
+        {onTagClick ? (
+          <button
+            type="button"
+            onClick={onTagClick}
+            className="cursor-pointer hover:opacity-80 transition-opacity"
+          >
+            {data.tagCategory && data.tagLabel ? (
+              <span className="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[var(--color-tag-bg)] border-[0.5px] border-[var(--color-tag-border)] text-[rgba(255,255,255,0.85)]">
+                {data.tagLabel}
+              </span>
+            ) : (
+              <span className="text-[11px] text-[var(--color-txt-secondary)] px-2 py-0.5 rounded-full border-[0.5px] border-dashed border-[rgba(255,255,255,0.15)]">
+                + 라벨
+              </span>
+            )}
+          </button>
+        ) : (
+          data.tagCategory && data.tagLabel ? (
+            <span className="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[var(--color-tag-bg)] border-[0.5px] border-[var(--color-tag-border)] text-[rgba(255,255,255,0.85)]">
+              {data.tagLabel}
             </span>
-          )}
-        </button>
+          ) : null
+        )}
         {tagSlot}
       </div>
     </div>
