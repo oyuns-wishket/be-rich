@@ -19,10 +19,12 @@ type TransactionRowProps = {
   data: TransactionRowData
   checked: boolean
   onCheckedChange: (checked: boolean) => void
+  onTagClick?: () => void
+  tagSlot?: React.ReactNode
   className?: string
 }
 
-export function TransactionRow({ data, checked, onCheckedChange, className }: TransactionRowProps) {
+export function TransactionRow({ data, checked, onCheckedChange, onTagClick, tagSlot, className }: TransactionRowProps) {
   return (
     <div
       className={cn(
@@ -41,11 +43,22 @@ export function TransactionRow({ data, checked, onCheckedChange, className }: Tr
         <div className="text-[11px] text-[var(--color-txt-secondary)]">{data.meta}</div>
       </div>
       <AmountText amount={data.amount} className="mr-3.5 text-sm" />
-      {data.tagCategory && data.tagLabel ? (
-        <Tag category={data.tagCategory}>{data.tagLabel}</Tag>
-      ) : (
-        <div className="w-14" />
-      )}
+      <div className="relative">
+        <button
+          type="button"
+          onClick={onTagClick}
+          className="cursor-pointer hover:opacity-80 transition-opacity"
+        >
+          {data.tagCategory && data.tagLabel ? (
+            <Tag category={data.tagCategory}>{data.tagLabel}</Tag>
+          ) : (
+            <span className="text-[11px] text-[var(--color-txt-secondary)] px-2 py-0.5 rounded-full border-[0.5px] border-dashed border-[rgba(255,255,255,0.15)]">
+              + 태그
+            </span>
+          )}
+        </button>
+        {tagSlot}
+      </div>
     </div>
   )
 }

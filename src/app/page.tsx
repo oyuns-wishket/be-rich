@@ -13,6 +13,8 @@ import {
 } from '@/shared/ui'
 import { useConnectStore } from '@/features/connect'
 import { useDashboardStore, type UnifiedTransaction } from '@/features/dashboard'
+import { useTagStore, DEFAULT_TAG_OPTIONS } from '@/features/transactions'
+import { TagPicker } from '@/features/transactions'
 import { formatKRW } from '@/shared/lib/format'
 
 const SEGMENTS = ['전체', '은행', '카드', '증권', '보험']
@@ -76,6 +78,7 @@ function LogoutButton() {
 export default function DashboardPage() {
   const [activeSegment, setActiveSegment] = useState(0)
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set())
+  const [tagPickerId, setTagPickerId] = useState<string | null>(null)
 
   const { connectedId, institutions } = useConnectStore()
   const { transactions, bankAccounts, securitiesAccounts, insuranceContracts, totalBalance, securitiesTotal, insuranceTotal, isLoading, error, fetchAll } = useDashboardStore()
@@ -106,7 +109,17 @@ export default function DashboardPage() {
     return sorted.filter((t) => t.domain === domainFilter)
   }, [transactions, domainFilter])
 
-  const displayRows = filteredTransactions.map(toTransactionRowData)
+  const tagStore = useTagStore()
+
+  const displayRows = filteredTransactions.map((tx) => {
+    const row = toTransactionRowData(tx)
+    const tag = tagStore.tags[tx.id]
+    if (tag) {
+      row.tagCategory = tag.category
+      row.tagLabel = tag.label
+    }
+    return row
+  })
 
   const toggleChecked = (id: string, checked: boolean) => {
     setCheckedIds((prev) => {
@@ -228,6 +241,15 @@ export default function DashboardPage() {
               data={tx}
               checked={checkedIds.has(tx.id)}
               onCheckedChange={(checked) => toggleChecked(tx.id, checked)}
+              onTagClick={() => setTagPickerId(tagPickerId === tx.id ? null : tx.id)}
+              tagSlot={
+                tagPickerId === tx.id ? (
+                  <TagPicker
+                    transactionId={tx.id}
+                    onClose={() => setTagPickerId(null)}
+                  />
+                ) : null
+              }
             />
           ))
         )}
@@ -235,7 +257,21 @@ export default function DashboardPage() {
 
       {/* Footer */}
       {displayRows.length > 0 && (
-        <div className="flex justify-end items-center px-1 py-3.5 mt-3.5">
+        <div className="flex justify-between items-center px-1 py-3.5 mt-3.5">
+          <div className="flex gap-1.5 flex-wrap">
+            {DEFAULT_TAG_OPTIONS.filter((opt) => opt.category !== 'income').map((opt) => {
+              const total = displayRows
+                .filter((t) => t.tagCategory === opt.category)
+                .reduce((sum, t) => sum + Math.abs(t.amount), 0)
+              if (total === 0) return null
+              return (
+                <GlassCard key={opt.label} variant="sm" className="px-3 py-1.5 text-[11px] font-medium text-[var(--color-txt-secondary)]">
+                  {opt.label}{' '}
+                  <strong className="font-bold text-[rgba(255,255,255,0.88)]">{formatKRW(total)}</strong>
+                </GlassCard>
+              )
+            })}
+          </div>
           <div className="text-right">
             <div className="text-[11px] text-[var(--color-txt-secondary)] mb-0.5">체크한 항목 합계</div>
             <AmountText amount={checkedTotal} className="text-xl tracking-[-0.5px]" />
