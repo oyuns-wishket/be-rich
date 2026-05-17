@@ -1,1 +1,1 @@
-export type { AccountTransaction, BankAccount } from './model/types'
+export type { BankAccount, AccountTransaction } from './model/types'

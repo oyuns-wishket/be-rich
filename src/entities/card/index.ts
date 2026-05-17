@@ -1,1 +1,1 @@
-export type { CardTransaction, CardSummary } from './model/types'
+export type { CardSummary, CardTransaction } from './model/types'

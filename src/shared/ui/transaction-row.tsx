@@ -11,8 +11,8 @@ export type TransactionRowData = {
   meta: string
   amount: number
   dotColor: string
-  tagCategory: TagCategory
-  tagLabel: string
+  tagCategory?: TagCategory
+  tagLabel?: string
 }
 
 type TransactionRowProps = {
@@ -41,7 +41,11 @@ export function TransactionRow({ data, checked, onCheckedChange, className }: Tr
         <div className="text-[11px] text-[var(--color-txt-secondary)]">{data.meta}</div>
       </div>
       <AmountText amount={data.amount} className="mr-3.5 text-sm" />
-      <Tag category={data.tagCategory}>{data.tagLabel}</Tag>
+      {data.tagCategory && data.tagLabel ? (
+        <Tag category={data.tagCategory}>{data.tagLabel}</Tag>
+      ) : (
+        <div className="w-14" />
+      )}
     </div>
   )
 }

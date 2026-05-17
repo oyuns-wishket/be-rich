@@ -1,17 +1,19 @@
-export interface CardTransaction {
+export type CardSummary = {
+  organization: string
+  organizationName: string
   cardName: string
-  storeName: string
-  amount: number
-  currency: string
-  transactionDate: string
-  approvalNumber: string
-  cardType: 'credit' | 'debit'
+  cardNo: string
 }
 
-export interface CardSummary {
+export type CardTransaction = {
+  id: string
+  date: string
+  time: string
+  storeName: string
+  amount: number
   cardName: string
-  cardNumber: string
-  cardCompany: string
-  billedAmount: number
-  transactions: CardTransaction[]
+  installment: string
+  organization: string
+  organizationName: string
+  domain: 'card'
 }

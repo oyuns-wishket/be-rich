@@ -1,17 +1,20 @@
-export interface AccountTransaction {
-  transactionDate: string
-  description: string
-  depositAmount: number
-  withdrawalAmount: number
+export type BankAccount = {
+  organization: string
+  organizationName: string
+  account: string
+  accountDisplay: string
   balance: number
-  memo: string
+  nickname: string
 }
 
-export interface BankAccount {
-  bankName: string
-  accountNumber: string
-  accountType: string
+export type AccountTransaction = {
+  id: string
+  date: string
+  time: string
+  description: string
+  amount: number
   balance: number
-  availableBalance: number
-  transactions: AccountTransaction[]
+  organization: string
+  organizationName: string
+  domain: 'bank'
 }
