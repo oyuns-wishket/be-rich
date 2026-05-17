@@ -12,7 +12,16 @@ import {
   AmountText,
 } from '@/shared/ui'
 import { useConnectStore } from '@/features/connect'
-import { useDashboardStore, type UnifiedTransaction } from '@/features/dashboard'
+import {
+  useDashboardStore,
+  usePeriodStore,
+  useWidgetStore,
+  PeriodFilter,
+  SpendingChart,
+  DraggableWidget,
+  type UnifiedTransaction,
+  type WidgetId,
+} from '@/features/dashboard'
 import { useTagStore, DEFAULT_TAG_OPTIONS } from '@/features/transactions'
 import { TagPicker } from '@/features/transactions'
 import { formatKRW } from '@/shared/lib/format'
@@ -24,6 +33,15 @@ const DOMAIN_FILTER: Record<number, string | null> = {
   2: 'card',
   3: 'securities',
   4: 'insurance',
+}
+
+const TAG_COLORS: Record<string, string> = {
+  food: '#fdba74',
+  transport: '#93c5fd',
+  subscription: '#c4b5fd',
+  income: '#6ee7b7',
+  shopping: '#f9a8d4',
+  insurance: '#d1d5db',
 }
 
 function toTransactionRowData(tx: UnifiedTransaction): TransactionRowData {
@@ -79,9 +97,14 @@ export default function DashboardPage() {
   const [activeSegment, setActiveSegment] = useState(0)
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set())
   const [tagPickerId, setTagPickerId] = useState<string | null>(null)
+  const [dragIndex, setDragIndex] = useState<number | null>(null)
+  const [overIndex, setOverIndex] = useState<number | null>(null)
 
   const { connectedId, institutions } = useConnectStore()
   const { transactions, bankAccounts, securitiesAccounts, insuranceContracts, totalBalance, securitiesTotal, insuranceTotal, isLoading, error, fetchAll } = useDashboardStore()
+  const { getDateRange } = usePeriodStore()
+  const { order, moveWidget } = useWidgetStore()
+  const tagStore = useTagStore()
 
   const loadData = useCallback(() => {
     if (!connectedId || institutions.length === 0) return
@@ -99,17 +122,26 @@ export default function DashboardPage() {
   }, [loadData])
 
   const domainFilter = DOMAIN_FILTER[activeSegment]
+  const dateRange = getDateRange()
+
   const filteredTransactions = useMemo(() => {
     const sorted = [...transactions].sort((a, b) => {
       const dateCompare = b.date.localeCompare(a.date)
       if (dateCompare !== 0) return dateCompare
       return (b.time ?? '').localeCompare(a.time ?? '')
     })
-    if (!domainFilter) return sorted
-    return sorted.filter((t) => t.domain === domainFilter)
-  }, [transactions, domainFilter])
 
-  const tagStore = useTagStore()
+    let filtered = sorted
+    if (domainFilter) {
+      filtered = filtered.filter((t) => t.domain === domainFilter)
+    }
+
+    filtered = filtered.filter(
+      (t) => t.date >= dateRange.start && t.date <= dateRange.end,
+    )
+
+    return filtered
+  }, [transactions, domainFilter, dateRange.start, dateRange.end])
 
   const displayRows = filteredTransactions.map((tx) => {
     const row = toTransactionRowData(tx)
@@ -139,10 +171,150 @@ export default function DashboardPage() {
     .filter((t) => t.domain === 'card')
     .reduce((sum, t) => sum + t.amount, 0)
 
+  const spendingData = useMemo(() => {
+    return DEFAULT_TAG_OPTIONS
+      .filter((opt) => opt.category !== 'income')
+      .map((opt) => ({
+        category: opt.category,
+        label: opt.label,
+        amount: displayRows
+          .filter((t) => t.tagCategory === opt.category)
+          .reduce((sum, t) => sum + Math.abs(t.amount), 0),
+        color: TAG_COLORS[opt.category] ?? '#999',
+      }))
+  }, [displayRows])
+
   const hasData = institutions.length > 0
 
   const today = new Date()
   const dateStr = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`
+
+  const handleDragStart = (index: number) => setDragIndex(index)
+  const handleDragOver = (index: number) => setOverIndex(index)
+  const handleDragEnd = () => {
+    if (dragIndex !== null && overIndex !== null && dragIndex !== overIndex) {
+      moveWidget(dragIndex, overIndex)
+    }
+    setDragIndex(null)
+    setOverIndex(null)
+  }
+
+  const widgetMap: Record<WidgetId, React.ReactNode> = {
+    hero: (
+      <GlassCard className="px-7 py-6 mb-3">
+        <div className="text-[13px] font-medium text-[var(--color-txt-secondary)] mb-1.5">
+          내 자산 총액
+        </div>
+        <div className="text-4xl font-bold text-[var(--color-txt-primary)] tracking-[-1.5px] mb-1.5">
+          {hasData ? formatKRW(totalBalance) : '₩ —'}
+        </div>
+        {isLoading && (
+          <span className="text-[12px] text-[var(--color-txt-secondary)]">데이터 조회 중...</span>
+        )}
+        {error && (
+          <span className="text-[12px] text-[var(--color-txt-negative)]">{error}</span>
+        )}
+        {!hasData && !isLoading && (
+          <span className="text-[12px] text-[var(--color-txt-secondary)]">
+            금융기관을 연결하면 자산이 표시됩니다
+          </span>
+        )}
+      </GlassCard>
+    ),
+    summary: (
+      <div className="grid grid-cols-4 gap-2.5 mb-3">
+        <SummaryCard label="은행" dotColor="var(--color-domain-bank)">
+          {hasData ? formatKRW(bankTotal) : '—'}
+        </SummaryCard>
+        <SummaryCard label="증권" dotColor="var(--color-domain-securities)">
+          {securitiesAccounts.length > 0 ? (
+            <span className="text-[var(--color-txt-positive)]">{formatKRW(securitiesTotal)}</span>
+          ) : '—'}
+        </SummaryCard>
+        <SummaryCard label="보험" dotColor="var(--color-domain-insurance)">
+          {insuranceContracts.length > 0 ? formatKRW(insuranceTotal) : '—'}
+        </SummaryCard>
+        <SummaryCard label="카드" dotColor="var(--color-domain-card)">
+          {hasData ? (
+            <span className={cardTotal < 0 ? 'text-[var(--color-txt-negative)]' : ''}>
+              {formatKRW(cardTotal)}
+            </span>
+          ) : '—'}
+        </SummaryCard>
+      </div>
+    ),
+    chart: (
+      <SpendingChart data={spendingData} className="mb-3" />
+    ),
+    transactions: (
+      <>
+        <div className="flex items-center gap-3 mb-3">
+          <SegmentedControl
+            segments={SEGMENTS}
+            activeIndex={activeSegment}
+            onChange={setActiveSegment}
+          />
+          <PeriodFilter />
+        </div>
+
+        <GlassCard className="overflow-hidden">
+          <div className="flex items-center px-5 py-3 border-b-[0.5px] border-[var(--color-divider-strong)] text-[11px] font-medium text-[var(--color-txt-secondary)]">
+            <div className="w-9" />
+            <div className="w-5" />
+            <div className="flex-1">내역</div>
+            <div className="w-28 text-right">금액</div>
+            <div className="w-14 text-center">태그</div>
+          </div>
+          {displayRows.length === 0 ? (
+            <div className="px-5 py-8 text-center text-[13px] text-[var(--color-txt-secondary)]">
+              {isLoading ? '거래내역을 불러오는 중...' : '거래내역이 없습니다'}
+            </div>
+          ) : (
+            displayRows.map((tx) => (
+              <TransactionRow
+                key={tx.id}
+                data={tx}
+                checked={checkedIds.has(tx.id)}
+                onCheckedChange={(checked) => toggleChecked(tx.id, checked)}
+                onTagClick={() => setTagPickerId(tagPickerId === tx.id ? null : tx.id)}
+                tagSlot={
+                  tagPickerId === tx.id ? (
+                    <TagPicker
+                      transactionId={tx.id}
+                      onClose={() => setTagPickerId(null)}
+                    />
+                  ) : null
+                }
+              />
+            ))
+          )}
+        </GlassCard>
+
+        {displayRows.length > 0 && (
+          <div className="flex justify-between items-center px-1 py-3.5 mt-3.5">
+            <div className="flex gap-1.5 flex-wrap">
+              {DEFAULT_TAG_OPTIONS.filter((opt) => opt.category !== 'income').map((opt) => {
+                const total = displayRows
+                  .filter((t) => t.tagCategory === opt.category)
+                  .reduce((sum, t) => sum + Math.abs(t.amount), 0)
+                if (total === 0) return null
+                return (
+                  <GlassCard key={opt.label} variant="sm" className="px-3 py-1.5 text-[11px] font-medium text-[var(--color-txt-secondary)]">
+                    {opt.label}{' '}
+                    <strong className="font-bold text-[rgba(255,255,255,0.88)]">{formatKRW(total)}</strong>
+                  </GlassCard>
+                )
+              })}
+            </div>
+            <div className="text-right">
+              <div className="text-[11px] text-[var(--color-txt-secondary)] mb-0.5">체크한 항목 합계</div>
+              <AmountText amount={checkedTotal} className="text-xl tracking-[-0.5px]" />
+            </div>
+          </div>
+        )}
+      </>
+    ),
+  }
 
   return (
     <AppShell
@@ -170,114 +342,20 @@ export default function DashboardPage() {
         </div>
       }
     >
-      {/* Hero */}
-      <GlassCard className="px-7 py-6 mb-3">
-        <div className="text-[13px] font-medium text-[var(--color-txt-secondary)] mb-1.5">
-          내 자산 총액
-        </div>
-        <div className="text-4xl font-bold text-[var(--color-txt-primary)] tracking-[-1.5px] mb-1.5">
-          {hasData ? formatKRW(totalBalance) : '₩ —'}
-        </div>
-        {isLoading && (
-          <span className="text-[12px] text-[var(--color-txt-secondary)]">데이터 조회 중...</span>
-        )}
-        {error && (
-          <span className="text-[12px] text-[var(--color-txt-negative)]">{error}</span>
-        )}
-        {!hasData && !isLoading && (
-          <span className="text-[12px] text-[var(--color-txt-secondary)]">
-            금융기관을 연결하면 자산이 표시됩니다
-          </span>
-        )}
-      </GlassCard>
-
-      {/* Summary Cards */}
-      <div className="grid grid-cols-4 gap-2.5 mb-3">
-        <SummaryCard label="은행" dotColor="var(--color-domain-bank)">
-          {hasData ? formatKRW(bankTotal) : '—'}
-        </SummaryCard>
-        <SummaryCard label="증권" dotColor="var(--color-domain-securities)">
-          {securitiesAccounts.length > 0 ? (
-            <span className="text-[var(--color-txt-positive)]">{formatKRW(securitiesTotal)}</span>
-          ) : '—'}
-        </SummaryCard>
-        <SummaryCard label="보험" dotColor="var(--color-domain-insurance)">
-          {insuranceContracts.length > 0 ? formatKRW(insuranceTotal) : '—'}
-        </SummaryCard>
-        <SummaryCard label="카드" dotColor="var(--color-domain-card)">
-          {hasData ? (
-            <span className={cardTotal < 0 ? 'text-[var(--color-txt-negative)]' : ''}>
-              {formatKRW(cardTotal)}
-            </span>
-          ) : '—'}
-        </SummaryCard>
-      </div>
-
-      {/* Segmented Control */}
-      <SegmentedControl
-        segments={SEGMENTS}
-        activeIndex={activeSegment}
-        onChange={setActiveSegment}
-        className="mb-3"
-      />
-
-      {/* Transaction Table */}
-      <GlassCard className="overflow-hidden">
-        <div className="flex items-center px-5 py-3 border-b-[0.5px] border-[var(--color-divider-strong)] text-[11px] font-medium text-[var(--color-txt-secondary)]">
-          <div className="w-9" />
-          <div className="w-5" />
-          <div className="flex-1">내역</div>
-          <div className="w-28 text-right">금액</div>
-          <div className="w-14 text-center">태그</div>
-        </div>
-        {displayRows.length === 0 ? (
-          <div className="px-5 py-8 text-center text-[13px] text-[var(--color-txt-secondary)]">
-            {isLoading ? '거래내역을 불러오는 중...' : '거래내역이 없습니다'}
-          </div>
-        ) : (
-          displayRows.map((tx) => (
-            <TransactionRow
-              key={tx.id}
-              data={tx}
-              checked={checkedIds.has(tx.id)}
-              onCheckedChange={(checked) => toggleChecked(tx.id, checked)}
-              onTagClick={() => setTagPickerId(tagPickerId === tx.id ? null : tx.id)}
-              tagSlot={
-                tagPickerId === tx.id ? (
-                  <TagPicker
-                    transactionId={tx.id}
-                    onClose={() => setTagPickerId(null)}
-                  />
-                ) : null
-              }
-            />
-          ))
-        )}
-      </GlassCard>
-
-      {/* Footer */}
-      {displayRows.length > 0 && (
-        <div className="flex justify-between items-center px-1 py-3.5 mt-3.5">
-          <div className="flex gap-1.5 flex-wrap">
-            {DEFAULT_TAG_OPTIONS.filter((opt) => opt.category !== 'income').map((opt) => {
-              const total = displayRows
-                .filter((t) => t.tagCategory === opt.category)
-                .reduce((sum, t) => sum + Math.abs(t.amount), 0)
-              if (total === 0) return null
-              return (
-                <GlassCard key={opt.label} variant="sm" className="px-3 py-1.5 text-[11px] font-medium text-[var(--color-txt-secondary)]">
-                  {opt.label}{' '}
-                  <strong className="font-bold text-[rgba(255,255,255,0.88)]">{formatKRW(total)}</strong>
-                </GlassCard>
-              )
-            })}
-          </div>
-          <div className="text-right">
-            <div className="text-[11px] text-[var(--color-txt-secondary)] mb-0.5">체크한 항목 합계</div>
-            <AmountText amount={checkedTotal} className="text-xl tracking-[-0.5px]" />
-          </div>
-        </div>
-      )}
+      {order.map((widgetId, idx) => (
+        <DraggableWidget
+          key={widgetId}
+          id={widgetId}
+          index={idx}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDragEnd={handleDragEnd}
+          isDragging={dragIndex === idx}
+          isOver={overIndex === idx}
+        >
+          {widgetMap[widgetId]}
+        </DraggableWidget>
+      ))}
     </AppShell>
   )
 }
