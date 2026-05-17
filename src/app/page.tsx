@@ -67,7 +67,21 @@ export default function DashboardPage() {
     .reduce((sum, t) => sum + t.amount, 0)
 
   return (
-    <AppShell title="Be Rich" date="2026년 5월 17일" action={<LogoutButton />}>
+    <AppShell
+      title="Be Rich"
+      date="2026년 5월 17일"
+      action={
+        <div className="flex items-center gap-2">
+          <a
+            href="/connect"
+            className="text-[12px] font-medium text-[var(--color-txt-secondary)] hover:text-[var(--color-txt-primary)] transition-colors px-3 py-1.5 rounded-lg bg-[rgba(255,255,255,0.06)] border-[0.5px] border-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.1)]"
+          >
+            기관 연결
+          </a>
+          <LogoutButton />
+        </div>
+      }
+    >
       {/* Hero */}
       <GlassCard className="px-7 py-6 mb-3">
         <div className="text-[13px] font-medium text-[var(--color-txt-secondary)] mb-1.5">
