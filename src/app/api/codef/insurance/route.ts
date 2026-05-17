@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { isMockMode, getMockInsuranceContracts } from '@/shared/mock'
 import { codefRequest } from '@/shared/api/codef-client'
 import {
   InsuranceResponseSchema,
@@ -7,6 +8,10 @@ import {
 } from '@/shared/api/codef-types'
 
 export async function POST(request: Request) {
+  if (isMockMode()) {
+    return NextResponse.json({ contracts: getMockInsuranceContracts() })
+  }
+
   let body: unknown
   try {
     body = await request.json()

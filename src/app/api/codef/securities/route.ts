@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { isMockMode, getMockSecuritiesAccounts } from '@/shared/mock'
 import { codefRequest } from '@/shared/api/codef-client'
 import {
   SecuritiesResponseSchema,
@@ -7,6 +8,10 @@ import {
 } from '@/shared/api/codef-types'
 
 export async function POST(request: Request) {
+  if (isMockMode()) {
+    return NextResponse.json({ accounts: getMockSecuritiesAccounts() })
+  }
+
   let body: unknown
   try {
     body = await request.json()

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { isMockMode, getMockBankAccounts, getMockBankTransactions } from '@/shared/mock'
 import { codefRequest } from '@/shared/api/codef-client'
 import {
   BankAccountListResponseSchema,
@@ -9,6 +10,16 @@ import {
 } from '@/shared/api/codef-types'
 
 export async function POST(request: Request) {
+  if (isMockMode()) {
+    let mockBody: Record<string, unknown> = {}
+    try { mockBody = await request.json() } catch { /* empty */ }
+    const mockType = mockBody.type as string | undefined
+    if (mockType === 'transactions') {
+      return NextResponse.json({ transactions: getMockBankTransactions() })
+    }
+    return NextResponse.json({ accounts: getMockBankAccounts() })
+  }
+
   let body: unknown
   try {
     body = await request.json()
