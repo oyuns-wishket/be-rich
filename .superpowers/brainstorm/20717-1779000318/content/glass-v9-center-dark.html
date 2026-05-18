@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be Rich — Center Dark Glass</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+
+    /* Layer 1: pastel gradient base */
+    background: linear-gradient(155deg, #e8e0f0 0%, #c8dced 25%, #d5e8df 45%, #e8dfd0 65%, #e0d0e0 85%, #d0dce8 100%);
+  }
+
+  /* Dark center column — black in middle, fades to transparent on sides */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      transparent 0%,
+      transparent 12%,
+      rgba(80, 75, 95, 0.25) 20%,
+      rgba(80, 75, 95, 0.55) 28%,
+      rgba(80, 75, 95, 0.72) 36%,
+      rgba(80, 75, 95, 0.78) 45%,
+      rgba(80, 75, 95, 0.78) 55%,
+      rgba(80, 75, 95, 0.72) 64%,
+      rgba(80, 75, 95, 0.55) 72%,
+      rgba(80, 75, 95, 0.25) 80%,
+      transparent 88%,
+      transparent 100%
+    );
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Soft color blobs — visible through the pastel edges */
+  .mesh { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+  .blob { position: absolute; border-radius: 50%; }
+  .b1 { top: -20px; left: 20px; width: 280px; height: 280px; background: rgba(167,139,250,0.25); filter: blur(70px); }
+  .b2 { top: 180px; right: 0px; width: 300px; height: 300px; background: rgba(96,165,250,0.22); filter: blur(70px); }
+  .b3 { bottom: 180px; left: 0px; width: 220px; height: 220px; background: rgba(110,231,183,0.22); filter: blur(60px); }
+  .b4 { bottom: -20px; right: 40px; width: 240px; height: 240px; background: rgba(251,191,36,0.15); filter: blur(60px); }
+  .b5 { top: 42%; left: 10%; width: 260px; height: 260px; background: rgba(244,114,182,0.15); filter: blur(70px); }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .page-title { font-size: 22px; font-weight: 700; color: rgba(255,255,255,0.95); }
+  .page-date { font-size: 13px; color: rgba(255,255,255,0.35); font-weight: 500; }
+
+  /* ===== GLASS — colorless, just frosted blur over the dark center ===== */
+  .glass {
+    position: relative;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 0.5px solid rgba(255, 255, 255, 0.15);
+    box-shadow:
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.18),
+      0 1px 2px rgba(0,0,0,0.15);
+  }
+
+  .glass-sm {
+    position: relative;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(30px) saturate(170%);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    border: 0.5px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .glass-seg {
+    position: relative;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(25px) saturate(160%);
+    -webkit-backdrop-filter: blur(25px) saturate(160%);
+    border: 0.5px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* White text — readable on dark center */
+  .txt-1 { color: rgba(255, 255, 255, 0.92); }
+  .txt-2 { color: rgba(255, 255, 255, 0.4); }
+
+  /* Hero */
+  .hero { padding: 26px 28px; margin-bottom: 12px; }
+  .hero-label { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .hero-amount { font-size: 36px; font-weight: 700; letter-spacing: -1.5px; margin-bottom: 6px; }
+  .hero-change {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 13px; font-weight: 600; color: #6ee7b7;
+    background: rgba(16,185,129,0.12);
+    padding: 3px 10px; border-radius: 8px;
+    border: 0.5px solid rgba(16,185,129,0.15);
+  }
+
+  /* Summary */
+  .summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+  .summary-card { padding: 14px 16px; transition: all 0.25s ease; }
+  .summary-card:hover {
+    background: rgba(255,255,255,0.1);
+    transform: translateY(-2px);
+    box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.2), 0 8px 24px rgba(0,0,0,0.15);
+  }
+  .s-label { font-size: 11px; font-weight: 500; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+  .s-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .s-value { font-size: 16px; font-weight: 700; color: rgba(255,255,255,0.92); letter-spacing: -0.3px; }
+
+  /* Segmented Control */
+  .seg-wrap { display: inline-flex; padding: 3px; margin-bottom: 12px; }
+  .seg {
+    padding: 7px 16px; border-radius: 9px; font-size: 13px;
+    cursor: pointer; transition: all 0.2s; font-weight: 500;
+    color: rgba(255,255,255,0.28);
+  }
+  .seg.active {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.92); font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1), inset 0 0.5px 0 rgba(255,255,255,0.1);
+  }
+
+  /* Table */
+  .table-wrap { padding: 0; overflow: hidden; }
+  .t-header {
+    display: flex; align-items: center; padding: 12px 22px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.06);
+    font-size: 11px; font-weight: 500;
+  }
+  .t-row {
+    display: flex; align-items: center; padding: 14px 22px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+  .t-row:hover { background: rgba(255,255,255,0.03); }
+  .t-row:last-child { border-bottom: none; }
+
+  /* Checkbox */
+  .chk {
+    width: 22px; height: 22px;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 7px; margin-right: 14px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.03);
+  }
+  .chk.on {
+    background: linear-gradient(135deg, #6366f1, #818cf8);
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(99,102,241,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .chk.on::after {
+    content: ''; width: 5px; height: 9px;
+    border: 2px solid white; border-top: none; border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 12px; flex-shrink: 0; }
+  .info { flex: 1; }
+  .name { font-size: 14px; font-weight: 600; margin-bottom: 1px; }
+  .meta { font-size: 11px; }
+  .amount { font-size: 14px; font-weight: 700; margin-right: 14px; letter-spacing: -0.2px; }
+  .amount.neg { color: #fca5a5; }
+  .amount.pos { color: #6ee7b7; }
+
+  .tag {
+    font-size: 11px; padding: 3px 9px; border-radius: 6px; font-weight: 600;
+    background: rgba(255,255,255,0.06);
+    border: 0.5px solid rgba(255,255,255,0.06);
+  }
+  .tag-food { color: #fdba74; }
+  .tag-transport { color: #93c5fd; }
+  .tag-sub { color: #c4b5fd; }
+  .tag-income { color: #6ee7b7; }
+  .tag-shop { color: #f9a8d4; }
+  .tag-ins { color: #d1d5db; }
+
+  /* Footer */
+  .footer { display: flex; justify-content: space-between; align-items: center; padding: 14px 4px; margin-top: 14px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { padding: 6px 12px; font-size: 11px; font-weight: 500; }
+  .chip strong { font-weight: 700; color: rgba(255,255,255,0.88); }
+  .ft-right { text-align: right; }
+  .ft-label { font-size: 11px; margin-bottom: 2px; }
+  .ft-value { font-size: 20px; font-weight: 700; color: #fca5a5; letter-spacing: -0.5px; }
+</style>
+</head>
+<body>
+
+<div class="mesh">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="blob b4"></div>
+  <div class="blob b5"></div>
+</div>
+
+<div class="container">
+  <div class="page-header">
+    <div class="page-title">Be Rich</div>
+    <div class="page-date">2026년 5월 17일</div>
+  </div>
+
+  <div class="glass hero">
+    <div class="hero-label txt-2">내 자산 총액</div>
+    <div class="hero-amount txt-1">₩ 47,832,100</div>
+    <div class="hero-change">▲ 3.2% · +₩1,480,000</div>
+  </div>
+
+  <div class="summary-row">
+    <div class="glass-sm summary-card">
+      <div class="s-label txt-2"><span class="s-dot" style="background:#60a5fa;"></span>은행</div>
+      <div class="s-value">₩32.1M</div>
+    </div>
+    <div class="glass-sm summary-card">
+      <div class="s-label txt-2"><span class="s-dot" style="background:#a78bfa;"></span>증권</div>
+      <div class="s-value" style="color:#6ee7b7;">₩12.4M</div>
+    </div>
+    <div class="glass-sm summary-card">
+      <div class="s-label txt-2"><span class="s-dot" style="background:#fbbf24;"></span>보험</div>
+      <div class="s-value">₩2.5M</div>
+    </div>
+    <div class="glass-sm summary-card">
+      <div class="s-label txt-2"><span class="s-dot" style="background:#f87171;"></span>카드</div>
+      <div class="s-value" style="color:#fca5a5;">-₩820K</div>
+    </div>
+  </div>
+
+  <div class="glass-seg seg-wrap">
+    <div class="seg active">전체</div>
+    <div class="seg">은행</div>
+    <div class="seg">카드</div>
+    <div class="seg">증권</div>
+    <div class="seg">보험</div>
+  </div>
+
+  <div class="glass table-wrap">
+    <div class="t-header txt-2">
+      <div style="width:36px;"></div>
+      <div style="width:20px;"></div>
+      <div style="flex:1;">내역</div>
+      <div style="width:110px;text-align:right;">금액</div>
+      <div style="width:56px;text-align:center;">태그</div>
+    </div>
+    <div class="t-row">
+      <div class="chk on"></div>
+      <div class="dot" style="background:#22d3ee;"></div>
+      <div class="info"><div class="name txt-1">스타벅스 강남역점</div><div class="meta txt-2">05.17 · 삼성카드</div></div>
+      <div class="amount neg">-₩6,500</div>
+      <div class="tag tag-food">식비</div>
+    </div>
+    <div class="t-row">
+      <div class="chk on"></div>
+      <div class="dot" style="background:#a78bfa;"></div>
+      <div class="info"><div class="name txt-1">Netflix 정기결제</div><div class="meta txt-2">05.15 · 신한카드 · 해외</div></div>
+      <div class="amount neg">-₩17,000</div>
+      <div class="tag tag-sub">구독</div>
+    </div>
+    <div class="t-row">
+      <div class="chk"></div>
+      <div class="dot" style="background:#60a5fa;"></div>
+      <div class="info"><div class="name txt-1">카카오T 택시</div><div class="meta txt-2">05.15 · 현대카드</div></div>
+      <div class="amount neg">-₩12,800</div>
+      <div class="tag tag-transport">교통</div>
+    </div>
+    <div class="t-row">
+      <div class="chk on"></div>
+      <div class="dot" style="background:#fbbf24;"></div>
+      <div class="info"><div class="name txt-1">급여 입금</div><div class="meta txt-2">05.14 · 국민은행</div></div>
+      <div class="amount pos">+₩3,200,000</div>
+      <div class="tag tag-income">소득</div>
+    </div>
+    <div class="t-row">
+      <div class="chk"></div>
+      <div class="dot" style="background:#f472b6;"></div>
+      <div class="info"><div class="name txt-1">쿠팡 로켓배송</div><div class="meta txt-2">05.13 · 삼성카드</div></div>
+      <div class="amount neg">-₩43,200</div>
+      <div class="tag tag-shop">쇼핑</div>
+    </div>
+    <div class="t-row">
+      <div class="chk"></div>
+      <div class="dot" style="background:#22d3ee;"></div>
+      <div class="info"><div class="name txt-1">편의점 CU 서초점</div><div class="meta txt-2">05.13 · 현대카드</div></div>
+      <div class="amount neg">-₩4,800</div>
+      <div class="tag tag-food">식비</div>
+    </div>
+    <div class="t-row">
+      <div class="chk"></div>
+      <div class="dot" style="background:#9ca3af;"></div>
+      <div class="info"><div class="name txt-1">삼성생명 보험료</div><div class="meta txt-2">05.10 · 자동이체</div></div>
+      <div class="amount neg">-₩89,000</div>
+      <div class="tag tag-ins">보험</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="chips">
+      <div class="glass-sm chip txt-2">식비 <strong>₩420K</strong></div>
+      <div class="glass-sm chip txt-2">교통 <strong>₩85K</strong></div>
+      <div class="glass-sm chip txt-2">구독 <strong>₩54K</strong></div>
+      <div class="glass-sm chip txt-2">쇼핑 <strong>₩180K</strong></div>
+    </div>
+    <div class="ft-right">
+      <div class="ft-label txt-2">체크한 항목 합계</div>
+      <div class="ft-value">-₩3,223,500</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

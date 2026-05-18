@@ -1,0 +1,7 @@
+export { useLayoutStore } from './model/layout-store'
+export { WIDGET_REGISTRY, type WidgetMeta } from './model/widget-registry'
+export type { WidgetConfig, WidgetType, WidgetWidth } from './model/types'
+export { WidgetCanvas } from './ui/widget-canvas'
+export { WidgetShell } from './ui/widget-shell'
+export { WidgetPicker } from './ui/widget-picker'
+export { WidgetSettings } from './ui/widget-settings'

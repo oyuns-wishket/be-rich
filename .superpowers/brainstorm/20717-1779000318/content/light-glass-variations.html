@@ -1,0 +1,145 @@
+<h2>Light Glassmorphism — 세부 방향</h2>
+<p class="subtitle">밝은 배경 + 유리 질감 패널 + 깔끔한 데이터. 색감/분위기 3가지 변형입니다.</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="variation-1" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 40%, #f5f0ff 100%); padding: 28px; min-height: 280px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden;">
+      <!-- Subtle orbs -->
+      <div style="position: absolute; top: -40px; right: -20px; width: 160px; height: 160px; background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%); border-radius: 50%;"></div>
+      <div style="position: absolute; bottom: -20px; left: 30px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%); border-radius: 50%;"></div>
+
+      <!-- Header -->
+      <div style="font-size: 11px; letter-spacing: 1.5px; color: #6b7280; text-transform: uppercase; font-weight: 500;">내 자산 총액</div>
+      <div style="font-size: 32px; font-weight: 300; color: #111827; letter-spacing: -1px; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">₩ 47,832,100</div>
+
+      <!-- Glass cards row -->
+      <div style="display: flex; gap: 10px; margin-top: 8px;">
+        <div style="flex: 1; background: rgba(255,255,255,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.8); border-radius: 14px; padding: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+          <div style="font-size: 10px; color: #9ca3af; margin-bottom: 4px;">은행</div>
+          <div style="font-size: 15px; font-weight: 600; color: #111827;">₩32.1M</div>
+        </div>
+        <div style="flex: 1; background: rgba(255,255,255,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.8); border-radius: 14px; padding: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+          <div style="font-size: 10px; color: #9ca3af; margin-bottom: 4px;">증권</div>
+          <div style="font-size: 15px; font-weight: 600; color: #16a34a;">+₩1.2M</div>
+        </div>
+        <div style="flex: 1; background: rgba(255,255,255,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.8); border-radius: 14px; padding: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+          <div style="font-size: 10px; color: #9ca3af; margin-bottom: 4px;">카드</div>
+          <div style="font-size: 15px; font-weight: 600; color: #ef4444;">-₩820K</div>
+        </div>
+      </div>
+
+      <!-- Tag pills -->
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
+        <span style="background: rgba(99,102,241,0.1); color: #6366f1; font-size: 10px; padding: 4px 10px; border-radius: 20px; font-weight: 500;">식비 ₩420K</span>
+        <span style="background: rgba(234,88,12,0.08); color: #ea580c; font-size: 10px; padding: 4px 10px; border-radius: 20px; font-weight: 500;">교통 ₩85K</span>
+        <span style="background: rgba(16,185,129,0.08); color: #059669; font-size: 10px; padding: 4px 10px; border-radius: 20px; font-weight: 500;">구독 ₩54K</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>1. Cool Mist</h3>
+      <p>쿨톤 라벤더/블루 그라데이션 배경. 유리 카드 안에 데이터 배치. 인디고 악센트. Apple 제품 느낌의 차분한 고급감.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="variation-2" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: linear-gradient(160deg, #ffffff 0%, #f8fafb 50%, #f0fdfa 100%); padding: 28px; min-height: 280px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden;">
+      <!-- Accent line -->
+      <div style="position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #06b6d4, #8b5cf6, #06b6d4);"></div>
+
+      <!-- Header -->
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <div>
+          <div style="font-size: 11px; color: #6b7280; font-weight: 500; margin-bottom: 6px;">Total Balance</div>
+          <div style="font-size: 30px; font-weight: 600; color: #0f172a; letter-spacing: -0.5px;">₩47,832,100</div>
+        </div>
+        <div style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); border-radius: 8px; padding: 4px 10px;">
+          <span style="font-size: 12px; color: #059669; font-weight: 600;">▲ 3.2%</span>
+        </div>
+      </div>
+
+      <!-- Clean table preview -->
+      <div style="background: white; border: 1px solid #f1f5f9; border-radius: 12px; overflow: hidden; margin-top: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+        <div style="display: flex; padding: 10px 14px; border-bottom: 1px solid #f8fafc; align-items: center;">
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: #06b6d4; margin-right: 10px;"></div>
+          <div style="flex: 1; font-size: 12px; color: #374151;">스타벅스 강남</div>
+          <div style="font-size: 12px; color: #ef4444; font-weight: 500;">-₩6,500</div>
+          <div style="margin-left: 8px; background: #f0fdf4; color: #16a34a; font-size: 9px; padding: 2px 6px; border-radius: 4px;">식비</div>
+        </div>
+        <div style="display: flex; padding: 10px 14px; border-bottom: 1px solid #f8fafc; align-items: center;">
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: #8b5cf6; margin-right: 10px;"></div>
+          <div style="flex: 1; font-size: 12px; color: #374151;">네이버페이 정기결제</div>
+          <div style="font-size: 12px; color: #ef4444; font-weight: 500;">-₩14,900</div>
+          <div style="margin-left: 8px; background: #faf5ff; color: #7c3aed; font-size: 9px; padding: 2px 6px; border-radius: 4px;">구독</div>
+        </div>
+        <div style="display: flex; padding: 10px 14px; align-items: center;">
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; margin-right: 10px;"></div>
+          <div style="flex: 1; font-size: 12px; color: #374151;">급여 입금</div>
+          <div style="font-size: 12px; color: #059669; font-weight: 500;">+₩3,200,000</div>
+          <div style="margin-left: 8px; background: #eff6ff; color: #2563eb; font-size: 9px; padding: 2px 6px; border-radius: 4px;">소득</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>2. Clean White</h3>
+      <p>순백 배경에 미세한 민트 틴트. 테이블 위주 데이터 표현. 컬러 도트 + 태그로 분류. 토스 앱처럼 심플하되 태그 시스템이 돋보이는 구조.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="variation-3" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: linear-gradient(145deg, #fafbff 0%, #f1f0ff 30%, #f8f7ff 60%, #fff 100%); padding: 28px; min-height: 280px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden;">
+      <!-- Floating shapes -->
+      <div style="position: absolute; top: 20px; right: 20px; width: 60px; height: 60px; background: rgba(139,92,246,0.06); border-radius: 16px; transform: rotate(15deg);"></div>
+      <div style="position: absolute; bottom: 40px; left: -10px; width: 40px; height: 40px; background: rgba(6,182,212,0.06); border-radius: 50%;"></div>
+
+      <!-- Nav mockup -->
+      <div style="display: flex; gap: 4px; margin-bottom: 4px;">
+        <div style="background: rgba(99,102,241,0.1); color: #6366f1; font-size: 11px; padding: 6px 14px; border-radius: 20px; font-weight: 600;">전체</div>
+        <div style="color: #9ca3af; font-size: 11px; padding: 6px 14px; border-radius: 20px;">은행</div>
+        <div style="color: #9ca3af; font-size: 11px; padding: 6px 14px; border-radius: 20px;">카드</div>
+        <div style="color: #9ca3af; font-size: 11px; padding: 6px 14px; border-radius: 20px;">증권</div>
+        <div style="color: #9ca3af; font-size: 11px; padding: 6px 14px; border-radius: 20px;">보험</div>
+      </div>
+
+      <!-- Summary glass panel -->
+      <div style="background: rgba(255,255,255,0.85); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.9); border-radius: 16px; padding: 18px; box-shadow: 0 8px 32px rgba(99,102,241,0.06);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div style="font-size: 24px; font-weight: 600; color: #1e1b4b;">₩47.8M</div>
+          <div style="font-size: 11px; color: #059669; background: rgba(16,185,129,0.08); padding: 3px 8px; border-radius: 6px;">+3.2% ↑</div>
+        </div>
+        <!-- Mini bar chart -->
+        <div style="display: flex; align-items: end; gap: 3px; height: 40px;">
+          <div style="flex: 1; background: linear-gradient(to top, rgba(99,102,241,0.3), rgba(99,102,241,0.1)); border-radius: 4px 4px 0 0; height: 60%;"></div>
+          <div style="flex: 1; background: linear-gradient(to top, rgba(99,102,241,0.3), rgba(99,102,241,0.1)); border-radius: 4px 4px 0 0; height: 45%;"></div>
+          <div style="flex: 1; background: linear-gradient(to top, rgba(99,102,241,0.3), rgba(99,102,241,0.1)); border-radius: 4px 4px 0 0; height: 80%;"></div>
+          <div style="flex: 1; background: linear-gradient(to top, rgba(99,102,241,0.4), rgba(99,102,241,0.15)); border-radius: 4px 4px 0 0; height: 70%;"></div>
+          <div style="flex: 1; background: linear-gradient(to top, rgba(99,102,241,0.5), rgba(99,102,241,0.2)); border-radius: 4px 4px 0 0; height: 100%;"></div>
+          <div style="flex: 1; background: linear-gradient(to top, rgba(99,102,241,0.3), rgba(99,102,241,0.1)); border-radius: 4px 4px 0 0; height: 55%;"></div>
+          <div style="flex: 1; background: linear-gradient(to top, rgba(99,102,241,0.3), rgba(99,102,241,0.1)); border-radius: 4px 4px 0 0; height: 65%;"></div>
+        </div>
+      </div>
+
+      <!-- Transaction with checkbox -->
+      <div style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.6); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.8); border-radius: 10px; padding: 10px 14px;">
+        <div style="width: 18px; height: 18px; border: 2px solid #6366f1; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+          <div style="width: 10px; height: 10px; background: #6366f1; border-radius: 2px;"></div>
+        </div>
+        <div style="flex: 1;">
+          <div style="font-size: 12px; color: #1f2937; font-weight: 500;">쿠팡 주문</div>
+          <div style="font-size: 10px; color: #9ca3af;">05.17 · 신한카드</div>
+        </div>
+        <div style="font-size: 13px; color: #ef4444; font-weight: 600;">-₩32,400</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>3. Soft Indigo</h3>
+      <p>연한 인디고/바이올렛 틴트 배경 + 글래스 패널. 탭 네비게이션, 차트, 체크박스 내역이 한눈에. 기능 위주 레이아웃이 잘 보이는 구조.</p>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top: 20px; padding: 14px; background: rgba(99,102,241,0.04); border: 1px solid rgba(99,102,241,0.1); border-radius: 10px;">
+  <p style="font-size: 12px; color: #64748b; margin: 0;">💡 이 3가지 모두 "밝은 배경 + 유리 질감"이라는 큰 방향은 같습니다. 차이점:<br>
+  <strong>1</strong> = 쿨톤/애플감 &nbsp; <strong>2</strong> = 화이트/테이블 중심 &nbsp; <strong>3</strong> = 인디고/기능 배치 중심</p>
+</div>

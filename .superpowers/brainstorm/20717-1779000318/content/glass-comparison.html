@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glass Comparison</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    background: #1a1a2e;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    padding: 40px 24px;
+  }
+
+  h1 {
+    text-align: center;
+    color: white;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
+    margin-bottom: 32px;
+  }
+
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .side {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    min-height: 680px;
+  }
+
+  .side-label {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ===== LEFT: Current (white cards) ===== */
+  .side-white {
+    background: linear-gradient(155deg, #f2f0f7 0%, #eef2ff 40%, #f0f9ff 100%);
+  }
+
+  .side-white .side-label {
+    background: rgba(0,0,0,0.06);
+    color: #6b7280;
+  }
+
+  .side-white .bg-blobs .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(50px);
+  }
+
+  .side-white .blob-a { top: 60px; right: 20px; width: 200px; height: 200px; background: rgba(139,92,246,0.12); }
+  .side-white .blob-b { bottom: 100px; left: -20px; width: 160px; height: 160px; background: rgba(59,130,246,0.1); }
+
+  .side-white .content {
+    position: relative;
+    z-index: 2;
+    padding: 52px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* White card style */
+  .w-card {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(20px) saturate(150%);
+    border: 0.5px solid rgba(255,255,255,0.8);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow:
+      inset 0 0.5px 0 rgba(255,255,255,0.95),
+      0 4px 16px rgba(0,0,0,0.04);
+  }
+
+  .w-card .lbl { font-size: 11px; color: #9ca3af; margin-bottom: 4px; }
+  .w-card .val { font-size: 22px; font-weight: 700; color: #0f172a; letter-spacing: -0.5px; }
+  .w-card .chg { font-size: 12px; color: #059669; margin-top: 2px; }
+
+  .w-card-sm {
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 0.5px solid rgba(255,255,255,0.7);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.9), 0 2px 8px rgba(0,0,0,0.03);
+  }
+
+  .w-card-sm .lbl { font-size: 10px; color: #9ca3af; margin-bottom: 3px; }
+  .w-card-sm .val { font-size: 14px; font-weight: 600; color: #1e293b; }
+
+  .w-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .w-table {
+    background: rgba(255,255,255, 0.65);
+    backdrop-filter: blur(20px) saturate(150%);
+    border: 0.5px solid rgba(255,255,255,0.8);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.95), 0 4px 16px rgba(0,0,0,0.04);
+  }
+
+  .w-trow {
+    display: flex;
+    align-items: center;
+    padding: 11px 16px;
+    border-bottom: 0.5px solid rgba(0,0,0,0.04);
+  }
+  .w-trow:last-child { border-bottom: none; }
+  .w-trow .dot { width: 6px; height: 6px; border-radius: 50%; margin-right: 10px; }
+  .w-trow .nm { flex: 1; font-size: 12px; color: #374151; font-weight: 500; }
+  .w-trow .am { font-size: 12px; font-weight: 600; }
+  .w-trow .am.neg { color: #ef4444; }
+  .w-trow .am.pos { color: #059669; }
+  .w-trow .tg { font-size: 9px; padding: 2px 6px; border-radius: 4px; margin-left: 8px; font-weight: 500; background: rgba(0,0,0,0.04); color: #6b7280; }
+
+
+  /* ===== RIGHT: iOS frosted glass ===== */
+  .side-glass {
+    background: linear-gradient(155deg, #c9b8e8 0%, #7eb4d2 25%, #a8d4c4 45%, #d4c5a9 65%, #c9a8c8 85%, #9bafd4 100%);
+  }
+
+  .side-glass .side-label {
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(12px);
+    color: white;
+  }
+
+  .side-glass .bg-shapes {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .side-glass .bg-shapes .shape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);
+  }
+
+  .side-glass .shape-1 { top: 40px; left: 20px; width: 180px; height: 180px; background: rgba(167,139,250,0.4); }
+  .side-glass .shape-2 { top: 150px; right: -20px; width: 200px; height: 200px; background: rgba(56,189,248,0.35); }
+  .side-glass .shape-3 { bottom: 120px; left: 40px; width: 160px; height: 160px; background: rgba(52,211,153,0.3); }
+  .side-glass .shape-4 { bottom: 40px; right: 30px; width: 140px; height: 140px; background: rgba(251,191,36,0.25); }
+  .side-glass .shape-5 { top: 350px; left: 50%; width: 200px; height: 200px; background: rgba(244,114,182,0.2); }
+
+  .side-glass .content {
+    position: relative;
+    z-index: 2;
+    padding: 52px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Frosted glass — truly transparent, not white */
+  .g-card {
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 0.5px solid rgba(255, 255, 255, 0.35);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow:
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.4),
+      inset 0 -0.5px 0 rgba(255, 255, 255, 0.1),
+      0 8px 32px rgba(0, 0, 0, 0.08);
+  }
+
+  .g-card .lbl { font-size: 11px; color: rgba(255,255,255,0.6); margin-bottom: 4px; font-weight: 500; }
+  .g-card .val { font-size: 22px; font-weight: 700; color: white; letter-spacing: -0.5px; text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+  .g-card .chg { font-size: 12px; color: #86efac; margin-top: 2px; font-weight: 600; }
+
+  .g-card-sm {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(30px) saturate(160%);
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+    border: 0.5px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow:
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.3),
+      0 4px 16px rgba(0, 0, 0, 0.06);
+  }
+
+  .g-card-sm .lbl { font-size: 10px; color: rgba(255,255,255,0.5); margin-bottom: 3px; font-weight: 500; }
+  .g-card-sm .val { font-size: 14px; font-weight: 600; color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  .g-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .g-table {
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 0.5px solid rgba(255, 255, 255, 0.3);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow:
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.35),
+      0 8px 32px rgba(0, 0, 0, 0.08);
+  }
+
+  .g-trow {
+    display: flex;
+    align-items: center;
+    padding: 11px 16px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.1);
+  }
+  .g-trow:last-child { border-bottom: none; }
+  .g-trow .dot { width: 6px; height: 6px; border-radius: 50%; margin-right: 10px; }
+  .g-trow .nm { flex: 1; font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500; }
+  .g-trow .am { font-size: 12px; font-weight: 600; }
+  .g-trow .am.neg { color: #fca5a5; }
+  .g-trow .am.pos { color: #86efac; }
+  .g-trow .tg {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Verdict bar */
+  .verdict {
+    max-width: 1100px;
+    margin: 24px auto 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .verdict-item {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+  }
+
+  .verdict-item h3 {
+    color: rgba(255,255,255,0.4);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .verdict-item p {
+    color: rgba(255,255,255,0.65);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<h1>Glass Style 비교</h1>
+<p class="subtitle">왼쪽: 지금 (흰 배경 카드) vs 오른쪽: iOS 제어센터 스타일 (투명 + 블러)</p>
+
+<div class="compare">
+
+  <!-- LEFT: White card style -->
+  <div class="side side-white">
+    <div class="side-label">A. 흰 배경 카드 (현재)</div>
+    <div class="bg-blobs">
+      <div class="blob blob-a"></div>
+      <div class="blob blob-b"></div>
+    </div>
+    <div class="content">
+      <div class="w-card">
+        <div class="lbl">내 자산 총액</div>
+        <div class="val">₩ 47,832,100</div>
+        <div class="chg">▲ 3.2% · +₩1,480,000</div>
+      </div>
+      <div class="w-row">
+        <div class="w-card-sm">
+          <div class="lbl">은행</div>
+          <div class="val">₩32.1M</div>
+        </div>
+        <div class="w-card-sm">
+          <div class="lbl">증권</div>
+          <div class="val" style="color:#059669;">₩12.4M</div>
+        </div>
+      </div>
+      <div class="w-row">
+        <div class="w-card-sm">
+          <div class="lbl">보험</div>
+          <div class="val">₩2.5M</div>
+        </div>
+        <div class="w-card-sm">
+          <div class="lbl">카드</div>
+          <div class="val" style="color:#ef4444;">-₩820K</div>
+        </div>
+      </div>
+      <div class="w-table">
+        <div class="w-trow">
+          <div class="dot" style="background:#06b6d4;"></div>
+          <div class="nm">스타벅스 강남역점</div>
+          <div class="am neg">-₩6,500</div>
+          <div class="tg">식비</div>
+        </div>
+        <div class="w-trow">
+          <div class="dot" style="background:#8b5cf6;"></div>
+          <div class="nm">Netflix 정기결제</div>
+          <div class="am neg">-₩17,000</div>
+          <div class="tg">구독</div>
+        </div>
+        <div class="w-trow">
+          <div class="dot" style="background:#3b82f6;"></div>
+          <div class="nm">카카오T 택시</div>
+          <div class="am neg">-₩12,800</div>
+          <div class="tg">교통</div>
+        </div>
+        <div class="w-trow">
+          <div class="dot" style="background:#f59e0b;"></div>
+          <div class="nm">급여 입금</div>
+          <div class="am pos">+₩3.2M</div>
+          <div class="tg">소득</div>
+        </div>
+        <div class="w-trow">
+          <div class="dot" style="background:#ec4899;"></div>
+          <div class="nm">쿠팡 로켓배송</div>
+          <div class="am neg">-₩43,200</div>
+          <div class="tg">쇼핑</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: iOS frosted glass -->
+  <div class="side side-glass">
+    <div class="side-label">B. iOS 투명 글래스 (제어센터)</div>
+    <div class="bg-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+      <div class="shape shape-4"></div>
+      <div class="shape shape-5"></div>
+    </div>
+    <div class="content">
+      <div class="g-card">
+        <div class="lbl">내 자산 총액</div>
+        <div class="val">₩ 47,832,100</div>
+        <div class="chg">▲ 3.2% · +₩1,480,000</div>
+      </div>
+      <div class="g-row">
+        <div class="g-card-sm">
+          <div class="lbl">은행</div>
+          <div class="val">₩32.1M</div>
+        </div>
+        <div class="g-card-sm">
+          <div class="lbl">증권</div>
+          <div class="val" style="color:#86efac;">₩12.4M</div>
+        </div>
+      </div>
+      <div class="g-row">
+        <div class="g-card-sm">
+          <div class="lbl">보험</div>
+          <div class="val">₩2.5M</div>
+        </div>
+        <div class="g-card-sm">
+          <div class="lbl">카드</div>
+          <div class="val" style="color:#fca5a5;">-₩820K</div>
+        </div>
+      </div>
+      <div class="g-table">
+        <div class="g-trow">
+          <div class="dot" style="background:#06b6d4;"></div>
+          <div class="nm">스타벅스 강남역점</div>
+          <div class="am neg">-₩6,500</div>
+          <div class="tg">식비</div>
+        </div>
+        <div class="g-trow">
+          <div class="dot" style="background:#8b5cf6;"></div>
+          <div class="nm">Netflix 정기결제</div>
+          <div class="am neg">-₩17,000</div>
+          <div class="tg">구독</div>
+        </div>
+        <div class="g-trow">
+          <div class="dot" style="background:#3b82f6;"></div>
+          <div class="nm">카카오T 택시</div>
+          <div class="am neg">-₩12,800</div>
+          <div class="tg">교통</div>
+        </div>
+        <div class="g-trow">
+          <div class="dot" style="background:#f59e0b;"></div>
+          <div class="nm">급여 입금</div>
+          <div class="am pos">+₩3.2M</div>
+          <div class="tg">소득</div>
+        </div>
+        <div class="g-trow">
+          <div class="dot" style="background:#ec4899;"></div>
+          <div class="nm">쿠팡 로켓배송</div>
+          <div class="am neg">-₩43,200</div>
+          <div class="tg">쇼핑</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="verdict">
+  <div class="verdict-item">
+    <h3>A. 흰 배경 카드</h3>
+    <p>깔끔하고 읽기 쉬움. 하지만 "유리" 느낌은 약함. 일반 카드 UI에 가까움.</p>
+  </div>
+  <div class="verdict-item">
+    <h3>B. iOS 투명 글래스</h3>
+    <p>배경 색이 패널을 통해 비침. 진짜 프로스티드 글래스. 다만 텍스트가 흰색이라 다크 톤 배경 필요.</p>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,190 @@
+<h2>설계 섹션 4-2: 위젯 타입 — 프리셋 목록</h2>
+<p class="subtitle">하이브리드 빌더에서 제공할 프리셋 위젯들. 이 중에서 추가/삭제하고 싶은 거 있어?</p>
+
+<div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:20px;">
+
+  <!-- 자산 위젯 -->
+  <div style="flex-basis:100%; margin-bottom:4px">
+    <span class="label">💰 자산 위젯</span>
+  </div>
+
+  <div style="flex-basis:calc(50% - 6px); background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.25); border-radius:12px; padding:16px;">
+    <h3 style="font-size:14px; margin:0 0 4px">자산 총액 히어로</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,0.4); margin:0 0 12px">전 도메인 합산 자산, 전월 대비 증감</p>
+    <div style="background:rgba(255,255,255,0.06); border-radius:8px; padding:12px; text-align:center">
+      <div style="font-size:24px; font-weight:700; color:rgba(255,255,255,0.9)">₩ 32,450,000</div>
+      <div style="font-size:11px; color:rgba(110,231,183,0.8)">▲ 1,200,000 (전월 대비)</div>
+    </div>
+  </div>
+
+  <div style="flex-basis:calc(50% - 6px); background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.25); border-radius:12px; padding:16px;">
+    <h3 style="font-size:14px; margin:0 0 4px">도메인 요약 카드</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,0.4); margin:0 0 12px">은행/증권/보험/카드 개별 잔액</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px">
+      <div style="background:rgba(96,165,250,0.1); border-radius:6px; padding:8px; text-align:center">
+        <div style="font-size:10px; color:rgba(255,255,255,0.4)">은행</div>
+        <div style="font-size:13px; font-weight:600; color:rgba(255,255,255,0.8)">₩ 8.2M</div>
+      </div>
+      <div style="background:rgba(167,139,250,0.1); border-radius:6px; padding:8px; text-align:center">
+        <div style="font-size:10px; color:rgba(255,255,255,0.4)">증권</div>
+        <div style="font-size:13px; font-weight:600; color:rgba(255,255,255,0.8)">₩ 12.5M</div>
+      </div>
+      <div style="background:rgba(251,191,36,0.1); border-radius:6px; padding:8px; text-align:center">
+        <div style="font-size:10px; color:rgba(255,255,255,0.4)">보험</div>
+        <div style="font-size:13px; font-weight:600; color:rgba(255,255,255,0.8)">₩ 3.8M</div>
+      </div>
+      <div style="background:rgba(248,113,113,0.1); border-radius:6px; padding:8px; text-align:center">
+        <div style="font-size:10px; color:rgba(255,255,255,0.4)">카드</div>
+        <div style="font-size:13px; font-weight:600; color:rgba(248,113,113,0.8)">-₩ 1.2M</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 지출 분석 위젯 -->
+  <div style="flex-basis:100%; margin-top:8px; margin-bottom:4px">
+    <span class="label">📊 지출 분석 위젯</span>
+  </div>
+
+  <div style="flex-basis:calc(33.33% - 8px); background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:16px;">
+    <h3 style="font-size:14px; margin:0 0 4px">고정비 vs 변동비</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,0.4); margin:0 0 12px">도넛 차트 — 흐름(flow) 축 기반</p>
+    <div style="background:rgba(255,255,255,0.04); border-radius:8px; padding:16px; text-align:center">
+      <div style="width:80px;height:80px;border-radius:50%;margin:0 auto 8px;background:conic-gradient(#6366f1 0% 35%, #818cf8 35% 55%, #c4b5fd 55% 100%);display:flex;align-items:center;justify-content:center">
+        <div style="width:50px;height:50px;border-radius:50%;background:rgba(30,28,40,0.95)"></div>
+      </div>
+      <div style="font-size:11px; color:rgba(255,255,255,0.5)">고정 35% · 변동 20% · 비정기 45%</div>
+    </div>
+  </div>
+
+  <div style="flex-basis:calc(33.33% - 8px); background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:16px;">
+    <h3 style="font-size:14px; margin:0 0 4px">카테고리 TOP5</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,0.4); margin:0 0 12px">수평 바 차트 — 카테고리 축 기반</p>
+    <div style="background:rgba(255,255,255,0.04); border-radius:8px; padding:12px">
+      <div style="margin-bottom:6px"><span style="font-size:11px;color:rgba(255,255,255,0.5)">식비</span><div style="height:6px;border-radius:3px;background:#fdba74;width:90%;margin-top:2px"></div></div>
+      <div style="margin-bottom:6px"><span style="font-size:11px;color:rgba(255,255,255,0.5)">교통</span><div style="height:6px;border-radius:3px;background:#93c5fd;width:60%;margin-top:2px"></div></div>
+      <div style="margin-bottom:6px"><span style="font-size:11px;color:rgba(255,255,255,0.5)">쇼핑</span><div style="height:6px;border-radius:3px;background:#f9a8d4;width:45%;margin-top:2px"></div></div>
+      <div style="margin-bottom:6px"><span style="font-size:11px;color:rgba(255,255,255,0.5)">구독</span><div style="height:6px;border-radius:3px;background:#c4b5fd;width:30%;margin-top:2px"></div></div>
+      <div><span style="font-size:11px;color:rgba(255,255,255,0.5)">카페</span><div style="height:6px;border-radius:3px;background:#fbbf24;width:20%;margin-top:2px"></div></div>
+    </div>
+  </div>
+
+  <div style="flex-basis:calc(33.33% - 8px); background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:16px;">
+    <h3 style="font-size:14px; margin:0 0 4px">월별 캐시플로우</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,0.4); margin:0 0 12px">라인 차트 — 수입 vs 지출 추이</p>
+    <div style="background:rgba(255,255,255,0.04); border-radius:8px; padding:12px; position:relative; height:80px">
+      <svg width="100%" height="100%" viewBox="0 0 200 60" preserveAspectRatio="none">
+        <polyline points="0,20 40,18 80,25 120,15 160,22 200,10" fill="none" stroke="#6ee7b7" stroke-width="2"/>
+        <polyline points="0,35 40,40 80,30 120,45 160,38 200,42" fill="none" stroke="#fca5a5" stroke-width="2"/>
+      </svg>
+      <div style="font-size:10px;color:rgba(255,255,255,0.3);position:absolute;bottom:4px;right:8px">
+        <span style="color:#6ee7b7">— 수입</span> &nbsp; <span style="color:#fca5a5">— 지출</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 어드바이저 위젯 -->
+  <div style="flex-basis:100%; margin-top:8px; margin-bottom:4px">
+    <span class="label">🤖 AI 어드바이저 위젯</span>
+  </div>
+
+  <div style="flex-basis:calc(33.33% - 8px); background:rgba(110,231,183,0.08); border:1px solid rgba(110,231,183,0.2); border-radius:12px; padding:16px;">
+    <h3 style="font-size:14px; margin:0 0 4px">금융 점수</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,0.4); margin:0 0 12px">오늘의 점수 + 색상 (초록/노랑/빨강)</p>
+    <div style="background:rgba(255,255,255,0.04); border-radius:8px; padding:16px; text-align:center">
+      <div style="font-size:36px; font-weight:700; color:#6ee7b7">82</div>
+      <div style="font-size:11px; color:rgba(255,255,255,0.4)">양호 — 목표 범위 내</div>
+    </div>
+  </div>
+
+  <div style="flex-basis:calc(66.66% - 4px); background:rgba(110,231,183,0.08); border:1px solid rgba(110,231,183,0.2); border-radius:12px; padding:16px;">
+    <h3 style="font-size:14px; margin:0 0 4px">잔디밭 (90일)</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,0.4); margin:0 0 12px">GitHub 잔디처럼 일별 금융 점수 시각화</p>
+    <div style="background:rgba(255,255,255,0.04); border-radius:8px; padding:12px">
+      <div style="display:grid; grid-template-columns:repeat(13,1fr); gap:3px;">
+        <div style="aspect-ratio:1;border-radius:2px;background:#166534"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#16a34a"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#16a34a"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#eab308"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#16a34a"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#ef4444"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#eab308"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#16a34a"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#16a34a"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#eab308"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#16a34a"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#ef4444"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#16a34a"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#eab308"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+        <div style="aspect-ratio:1;border-radius:2px;background:#22c55e"></div>
+      </div>
+      <div style="font-size:10px; color:rgba(255,255,255,0.3); margin-top:6px; display:flex; justify-content:flex-end; gap:8px">
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#ef4444;vertical-align:middle"></span> 위험</span>
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#eab308;vertical-align:middle"></span> 주의</span>
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#22c55e;vertical-align:middle"></span> 양호</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex-basis:calc(50% - 6px); background:rgba(110,231,183,0.08); border:1px solid rgba(110,231,183,0.2); border-radius:12px; padding:16px;">
+    <h3 style="font-size:14px; margin:0 0 4px">AI 데일리 리포트</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,0.4); margin:0 0 12px">오늘의 점검 결과 요약 카드</p>
+    <div style="background:rgba(255,255,255,0.04); border-radius:8px; padding:12px; font-size:12px; color:rgba(255,255,255,0.7); line-height:1.6">
+      ✅ 고정비 정상 범위<br>
+      ⚠️ 외식비 목표 대비 +23% 초과<br>
+      💡 이번 주 카페 지출 줄이면 목표 달성 가능<br>
+      <div style="margin-top:8px; font-size:11px; color:rgba(255,255,255,0.3)">오전 8:00 점검</div>
+    </div>
+  </div>
+
+  <div style="flex-basis:calc(50% - 6px); background:rgba(110,231,183,0.08); border:1px solid rgba(110,231,183,0.2); border-radius:12px; padding:16px;">
+    <h3 style="font-size:14px; margin:0 0 4px">AI 채팅</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,0.4); margin:0 0 12px">금융 어드바이저와 대화</p>
+    <div style="background:rgba(255,255,255,0.04); border-radius:8px; padding:12px; font-size:12px">
+      <div style="background:rgba(99,102,241,0.15); border-radius:8px 8px 8px 2px; padding:8px; margin-bottom:6px; color:rgba(255,255,255,0.7)">이번 달 외식 많이 한 거 같은데 어때?</div>
+      <div style="background:rgba(255,255,255,0.06); border-radius:8px 8px 2px 8px; padding:8px; margin-bottom:6px; color:rgba(255,255,255,0.7); margin-left:20px">네, 외식비가 38만원으로 목표(25만원) 대비 52% 초과입니다. 주 3회 → 2회로 줄이면...</div>
+      <div style="margin-top:8px; display:flex; gap:6px">
+        <div style="flex:1; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:6px 10px; font-size:11px; color:rgba(255,255,255,0.4)">메시지 입력...</div>
+        <div style="background:rgba(99,102,241,0.3); border-radius:8px; padding:6px 12px; font-size:11px; color:rgba(255,255,255,0.8)">전송</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 거래 위젯 -->
+  <div style="flex-basis:100%; margin-top:8px; margin-bottom:4px">
+    <span class="label">📋 거래 위젯</span>
+  </div>
+
+  <div style="flex-basis:calc(50% - 6px); background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:16px;">
+    <h3 style="font-size:14px; margin:0 0 4px">거래내역 테이블</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,0.4); margin:0">기존 거래 목록 + 3축 라벨 표시 + 필터</p>
+  </div>
+
+  <div style="flex-basis:calc(50% - 6px); background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:16px;">
+    <h3 style="font-size:14px; margin:0 0 4px">리뷰 대기</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,0.4); margin:0">AI confidence 낮은 거래 목록 — 라벨 확인/수정</p>
+  </div>
+
+</div>
+
+<div style="margin-top:24px; padding:16px; background:rgba(255,255,255,0.04); border-radius:12px; border:1px solid rgba(255,255,255,0.08)">
+  <h3 style="font-size:14px; margin:0 0 8px">📝 프리셋 위젯 총 10종</h3>
+  <div style="font-size:12px; color:rgba(255,255,255,0.5); line-height:1.8">
+    <strong>자산 (2):</strong> 자산 총액 히어로, 도메인 요약 카드<br>
+    <strong>지출 분석 (3):</strong> 고정비 vs 변동비 도넛, 카테고리 TOP5 바, 월별 캐시플로우 라인<br>
+    <strong>AI (4):</strong> 금융 점수, 잔디밭 90일, AI 데일리 리포트, AI 채팅<br>
+    <strong>거래 (2):</strong> 거래내역 테이블, 리뷰 대기<br>
+    <br>
+    + 하이브리드 모드에서 각 위젯의 필터/기간/카테고리 커스텀 가능
+  </div>
+</div>
