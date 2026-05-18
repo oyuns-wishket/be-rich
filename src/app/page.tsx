@@ -22,7 +22,7 @@ import {
   type UnifiedTransaction,
   type WidgetId,
 } from '@/features/dashboard'
-import { useLabelStore, useLabelingStore, useCategoryStore, DEFAULT_CATEGORIES, LabelEditor, ReviewBadge } from '@/features/labeling'
+import { useLabelStore, useLabelingStore, useCategoryStore, DEFAULT_CATEGORIES, LabelEditor, ReviewBadge, FeedbackSheet } from '@/features/labeling'
 import { isMockMode, generateMockLabels } from '@/shared/mock'
 import { formatKRW } from '@/shared/lib/format'
 
@@ -33,24 +33,6 @@ const DOMAIN_FILTER: Record<number, string | null> = {
   2: 'card',
   3: 'securities',
   4: 'insurance',
-}
-
-const CATEGORY_COLORS: Record<string, string> = {
-  food: '#fdba74',
-  cafe: '#a78bfa',
-  transport: '#93c5fd',
-  housing: '#fbbf24',
-  telecom: '#6ee7b7',
-  subscription: '#c4b5fd',
-  medical: '#f9a8d4',
-  shopping: '#f472b6',
-  culture: '#fb923c',
-  education: '#34d399',
-  insurance: '#d1d5db',
-  salary: '#6ee7b7',
-  'side-income': '#86efac',
-  investment: '#fbbf24',
-  other: '#9ca3af',
 }
 
 function toTransactionRowData(tx: UnifiedTransaction): TransactionRowData {
@@ -64,7 +46,6 @@ function toTransactionRowData(tx: UnifiedTransaction): TransactionRowData {
       name: tx.description || '거래',
       meta: `${dateStr} · ${tx.organizationName}`,
       amount: tx.amount,
-      dotColor: 'var(--color-domain-bank)',
     }
   }
 
@@ -73,7 +54,6 @@ function toTransactionRowData(tx: UnifiedTransaction): TransactionRowData {
     name: tx.storeName || '카드 결제',
     meta: `${dateStr} · ${tx.organizationName}${tx.cardName ? ` · ${tx.cardName}` : ''}`,
     amount: tx.amount,
-    dotColor: 'var(--color-domain-card)',
   }
 }
 
@@ -108,6 +88,7 @@ export default function DashboardPage() {
   const [dragIndex, setDragIndex] = useState<number | null>(null)
   const [overIndex, setOverIndex] = useState<number | null>(null)
   const [editingTxId, setEditingTxId] = useState<string | null>(null)
+  const [showFeedbackSheet, setShowFeedbackSheet] = useState(false)
 
   const { connectedId, institutions } = useConnectStore()
   const { transactions, bankAccounts, securitiesAccounts, insuranceContracts, totalBalance, securitiesTotal, insuranceTotal, isLoading, error, fetchAll } = useDashboardStore()
@@ -232,7 +213,6 @@ export default function DashboardPage() {
         amount: displayRows
           .filter((t) => t.tagCategory === cat.id)
           .reduce((sum, t) => sum + Math.abs(t.amount), 0),
-        color: CATEGORY_COLORS[cat.id] ?? '#999',
       }))
       .filter((d) => d.amount > 0)
   }, [displayRows])
@@ -258,7 +238,14 @@ export default function DashboardPage() {
         <div className="text-[13px] font-medium text-[var(--color-txt-secondary)] mb-1.5">
           내 자산 총액
         </div>
-        <div className="text-4xl font-bold text-[var(--color-txt-primary)] tracking-[-1.5px] mb-1.5">
+        <div
+          className="text-4xl font-bold tracking-[-1.5px] mb-1.5"
+          style={hasData ? {
+            background: 'linear-gradient(135deg, #f8fafc 0%, #94a3b8 40%, #e2e8f0 70%, #f8fafc 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+          } : { color: 'var(--color-txt-primary)' }}
+        >
           {hasData ? formatKRW(totalBalance) : '₩ —'}
         </div>
         {isLoading && (
@@ -276,22 +263,20 @@ export default function DashboardPage() {
     ),
     summary: (
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
-        <SummaryCard label="은행" dotColor="var(--color-domain-bank)">
+        <SummaryCard label="은행">
           {hasData ? formatKRW(bankTotal) : '—'}
         </SummaryCard>
-        <SummaryCard label="증권" dotColor="var(--color-domain-securities)">
+        <SummaryCard label="증권">
           {securitiesAccounts.length > 0 ? (
-            <span className="text-[var(--color-txt-positive)]">{formatKRW(securitiesTotal)}</span>
+            <AmountText amount={securitiesTotal} className="text-base" />
           ) : '—'}
         </SummaryCard>
-        <SummaryCard label="보험" dotColor="var(--color-domain-insurance)">
+        <SummaryCard label="보험">
           {insuranceContracts.length > 0 ? formatKRW(insuranceTotal) : '—'}
         </SummaryCard>
-        <SummaryCard label="카드" dotColor="var(--color-domain-card)">
+        <SummaryCard label="카드">
           {hasData ? (
-            <span className={cardTotal < 0 ? 'text-[var(--color-txt-negative)]' : ''}>
-              {formatKRW(cardTotal)}
-            </span>
+            <AmountText amount={cardTotal} className="text-base" />
           ) : '—'}
         </SummaryCard>
       </div>
@@ -308,20 +293,7 @@ export default function DashboardPage() {
             onChange={setActiveSegment}
           />
           <PeriodFilter />
-          <div className="flex items-center gap-2">
-            <ReviewBadge />
-            <button
-              type="button"
-              onClick={() => {
-                useLabelingStore.getState().reset()
-                useLabelingStore.getState().autoLabel(transactions)
-              }}
-              disabled={labelingStatus === 'labeling'}
-              className="text-[11px] font-medium text-[var(--color-txt-secondary)] hover:text-[var(--color-txt-primary)] px-2.5 py-1 rounded-lg bg-[rgba(255,255,255,0.06)] border-[0.5px] border-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.1)] transition-colors disabled:opacity-50 cursor-pointer"
-            >
-              {labelingStatus === 'labeling' ? '분류 중...' : '재분류'}
-            </button>
-          </div>
+          <ReviewBadge />
         </div>
 
         <GlassCard className="overflow-hidden">
@@ -350,6 +322,7 @@ export default function DashboardPage() {
                       transactionId={tx.id}
                       storeName={tx.name}
                       onClose={() => setEditingTxId(null)}
+                      onCorrected={() => setShowFeedbackSheet(true)}
                     />
                   ) : undefined
                 }
@@ -418,6 +391,17 @@ export default function DashboardPage() {
           {widgetMap[widgetId]}
         </DraggableWidget>
       ))}
+
+      <FeedbackSheet
+        visible={showFeedbackSheet}
+        loading={labelingStatus === 'labeling'}
+        onApply={() => {
+          useLabelingStore.getState().reset()
+          useLabelingStore.getState().autoLabel(transactions)
+          setShowFeedbackSheet(false)
+        }}
+        onDismiss={() => setShowFeedbackSheet(false)}
+      />
     </AppShell>
   )
 }

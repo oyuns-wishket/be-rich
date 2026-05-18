@@ -18,7 +18,7 @@ export default function RootLayout({
         className="min-h-screen antialiased overflow-x-hidden"
         style={{
           background:
-            'linear-gradient(155deg, #e8e0f0 0%, #c8dced 25%, #d5e8df 45%, #e8dfd0 65%, #e0d0e0 85%, #d0dce8 100%)',
+            'linear-gradient(155deg, #1a1525 0%, #151d2a 25%, #182420 45%, #1f1a15 65%, #1a1520 85%, #151a25 100%)',
         }}
       >
         <GlassBackground />

@@ -8,3 +8,4 @@ export type { AILabelRequest, AILabelResponse, AILabelItem, TransactionInput } f
 export { FlowTypeSchema, AILabelRequestSchema, AILabelResponseSchema } from './model/ai-label-types'
 export { LabelEditor } from './ui/label-editor'
 export { ReviewBadge } from './ui/review-badge'
+export { FeedbackSheet } from './ui/feedback-sheet'

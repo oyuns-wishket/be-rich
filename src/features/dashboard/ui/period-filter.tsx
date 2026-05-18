@@ -1,5 +1,7 @@
 'use client'
 
+import { useRef, useEffect, useCallback, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { cn } from '@/shared/ui'
 import { usePeriodStore, type PeriodType } from '../model/period-store'
 
@@ -13,8 +15,50 @@ export function PeriodFilter({ className }: { className?: string }) {
   const { periodType, customStart, customEnd, setPeriodType, setCustomRange } =
     usePeriodStore()
 
+  const customBtnRef = useRef<HTMLButtonElement>(null)
+  const popupRef = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(false)
+  const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 })
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const updatePosition = useCallback(() => {
+    if (!customBtnRef.current) return
+    const rect = customBtnRef.current.getBoundingClientRect()
+    setPos({
+      top: rect.bottom + 8,
+      left: Math.max(16, rect.left),
+    })
+  }, [])
+
+  useEffect(() => {
+    if (periodType !== 'custom') return
+    updatePosition()
+    window.addEventListener('scroll', updatePosition, true)
+    window.addEventListener('resize', updatePosition)
+    return () => {
+      window.removeEventListener('scroll', updatePosition, true)
+      window.removeEventListener('resize', updatePosition)
+    }
+  }, [periodType, updatePosition])
+
+  useEffect(() => {
+    if (periodType !== 'custom') return
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        popupRef.current && !popupRef.current.contains(e.target as Node) &&
+        customBtnRef.current && !customBtnRef.current.contains(e.target as Node)
+      ) {
+        setPeriodType('this-month')
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [periodType, setPeriodType])
+
   function handleCustomStart(e: React.ChangeEvent<HTMLInputElement>) {
-    // Convert date input value (YYYY-MM-DD) to YYYYMMDD
     const val = e.target.value.replace(/-/g, '')
     setCustomRange(val, customEnd ?? val)
   }
@@ -24,15 +68,13 @@ export function PeriodFilter({ className }: { className?: string }) {
     setCustomRange(customStart ?? val, val)
   }
 
-  // Convert YYYYMMDD to YYYY-MM-DD for date input
   function toInputDate(yyyymmdd: string | null): string {
     if (!yyyymmdd || yyyymmdd.length !== 8) return ''
     return `${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}-${yyyymmdd.slice(6, 8)}`
   }
 
   return (
-    <div className={cn('flex flex-col gap-3', className)}>
-      {/* Segment-like filter bar */}
+    <div className={className}>
       <div
         className={cn(
           'inline-flex rounded-[14px] p-[3px]',
@@ -46,6 +88,7 @@ export function PeriodFilter({ className }: { className?: string }) {
           return (
             <button
               key={value}
+              ref={value === 'custom' ? customBtnRef : undefined}
               type="button"
               onClick={() => setPeriodType(value)}
               className={cn(
@@ -66,39 +109,45 @@ export function PeriodFilter({ className }: { className?: string }) {
         })}
       </div>
 
-      {/* Custom date range inputs */}
-      {periodType === 'custom' && (
-        <div className="flex items-center gap-2">
-          <input
-            type="date"
-            value={toInputDate(customStart)}
-            onChange={handleCustomStart}
-            className={cn(
-              'flex-1 px-3 py-2 rounded-[10px] text-[13px]',
-              'bg-[rgba(255,255,255,0.06)] backdrop-blur-[30px]',
-              'border-[0.5px] border-[rgba(255,255,255,0.12)]',
-              'text-[rgba(255,255,255,0.8)]',
-              'transition-all duration-[150ms] ease-[ease]',
-              'focus:outline-none focus:border-[rgba(255,255,255,0.25)]',
-              '[color-scheme:dark]',
-            )}
-          />
-          <span className="text-[rgba(255,255,255,0.4)] text-[13px] shrink-0">~</span>
-          <input
-            type="date"
-            value={toInputDate(customEnd)}
-            onChange={handleCustomEnd}
-            className={cn(
-              'flex-1 px-3 py-2 rounded-[10px] text-[13px]',
-              'bg-[rgba(255,255,255,0.06)] backdrop-blur-[30px]',
-              'border-[0.5px] border-[rgba(255,255,255,0.12)]',
-              'text-[rgba(255,255,255,0.8)]',
-              'transition-all duration-[150ms] ease-[ease]',
-              'focus:outline-none focus:border-[rgba(255,255,255,0.25)]',
-              '[color-scheme:dark]',
-            )}
-          />
-        </div>
+      {periodType === 'custom' && mounted && createPortal(
+        <div
+          ref={popupRef}
+          style={{ position: 'fixed', top: pos.top, left: pos.left }}
+          className="z-50 rounded-[14px] bg-[rgba(255,255,255,0.1)] backdrop-blur-[60px] backdrop-saturate-[1.8] border-[0.5px] border-[rgba(255,255,255,0.2)] shadow-[inset_0_0.5px_0_rgba(255,255,255,0.25),0_8px_32px_rgba(0,0,0,0.25)] p-4"
+        >
+          <div className="flex items-center gap-2.5">
+            <input
+              type="date"
+              value={toInputDate(customStart)}
+              onChange={handleCustomStart}
+              className={cn(
+                'px-3 py-2 rounded-[10px] text-[13px]',
+                'bg-[rgba(255,255,255,0.08)]',
+                'border-[0.5px] border-[rgba(255,255,255,0.15)]',
+                'text-white',
+                'transition-all duration-[150ms] ease-[ease]',
+                'focus:outline-none focus:border-[rgba(255,255,255,0.3)]',
+                '[color-scheme:dark]',
+              )}
+            />
+            <span className="text-[rgba(255,255,255,0.5)] text-[13px] shrink-0">~</span>
+            <input
+              type="date"
+              value={toInputDate(customEnd)}
+              onChange={handleCustomEnd}
+              className={cn(
+                'px-3 py-2 rounded-[10px] text-[13px]',
+                'bg-[rgba(255,255,255,0.08)]',
+                'border-[0.5px] border-[rgba(255,255,255,0.15)]',
+                'text-white',
+                'transition-all duration-[150ms] ease-[ease]',
+                'focus:outline-none focus:border-[rgba(255,255,255,0.3)]',
+                '[color-scheme:dark]',
+              )}
+            />
+          </div>
+        </div>,
+        document.body,
       )}
     </div>
   )

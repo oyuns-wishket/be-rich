@@ -5,7 +5,12 @@
   --color-txt-primary: rgba(255, 255, 255, 0.92);
   --color-txt-secondary: rgba(255, 255, 255, 0.4);
   --color-txt-negative: #fca5a5;
-  --color-txt-positive: #6ee7b7;
+  --color-txt-positive: #a5b4fc;
+
+  --color-accent: #818cf8;
+  --color-accent-light: #a5b4fc;
+  --color-metallic-from: #94a3b8;
+  --color-metallic-to: #cbd5e1;
 
   --color-glass-bg: rgba(255, 255, 255, 0.08);
   --color-glass-sm-bg: rgba(255, 255, 255, 0.06);
@@ -32,13 +37,6 @@
   --color-domain-securities: #a78bfa;
   --color-domain-insurance: #fbbf24;
   --color-domain-card: #f87171;
-
-  --color-tag-food: #fdba74;
-  --color-tag-transport: #93c5fd;
-  --color-tag-subscription: #c4b5fd;
-  --color-tag-income: #6ee7b7;
-  --color-tag-shopping: #f9a8d4;
-  --color-tag-insurance: #d1d5db;
 
   --color-tag-bg: rgba(255, 255, 255, 0.06);
   --color-tag-border: rgba(255, 255, 255, 0.06);

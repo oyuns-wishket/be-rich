@@ -4,12 +4,11 @@ import { cn } from './cn'
 
 type SummaryCardProps = {
   label: string
-  dotColor: string
   children: ReactNode
   className?: string
 }
 
-export function SummaryCard({ label, dotColor, children, className }: SummaryCardProps) {
+export function SummaryCard({ label, children, className }: SummaryCardProps) {
   return (
     <GlassCard
       variant="sm"
@@ -21,7 +20,10 @@ export function SummaryCard({ label, dotColor, children, className }: SummaryCar
       )}
     >
       <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--color-txt-secondary)] mb-1.5">
-        <span className="w-1.5 h-1.5 rounded-full" style={{ background: dotColor }} />
+        <span
+          className="w-1.5 h-1.5 rounded-full"
+          style={{ background: 'linear-gradient(135deg, var(--color-metallic-from), var(--color-metallic-to))' }}
+        />
         {label}
       </div>
       <div className="text-base font-bold text-[var(--color-txt-primary)] tracking-tight">

@@ -10,9 +10,10 @@ type LabelEditorProps = {
   transactionId: string
   storeName: string
   onClose: () => void
+  onCorrected?: () => void
 }
 
-export function LabelEditor({ transactionId, storeName, onClose }: LabelEditorProps) {
+export function LabelEditor({ transactionId, storeName, onClose, onCorrected }: LabelEditorProps) {
   const label = useLabelStore((s) => s.labels[transactionId])
   const correctLabel = useLabelStore((s) => s.correctLabel)
   const setLabel = useLabelStore((s) => s.setLabel)
@@ -74,7 +75,8 @@ export function LabelEditor({ transactionId, storeName, onClose }: LabelEditorPr
   }
 
   const handleSave = () => {
-    if (label) {
+    const isCorrection = !!label
+    if (isCorrection) {
       correctLabel(transactionId, storeName, { flow, category, tags })
     } else {
       setLabel(transactionId, {
@@ -86,6 +88,7 @@ export function LabelEditor({ transactionId, storeName, onClose }: LabelEditorPr
       })
     }
     onClose()
+    if (isCorrection && onCorrected) onCorrected()
   }
 
   const flowEntries = Object.entries(FLOW_LABELS) as [FlowType, string][]

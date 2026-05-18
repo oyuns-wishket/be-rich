@@ -9,7 +9,6 @@ export type TransactionRowData = {
   name: string
   meta: string
   amount: number
-  dotColor: string
   tagCategory?: string
   tagLabel?: string
   reviewPending?: boolean
@@ -37,7 +36,10 @@ export function TransactionRow({ data, checked, onCheckedChange, onTagClick, tag
       )}
     >
       <GlassCheckbox checked={checked} onChange={onCheckedChange} className="mr-3.5" />
-      <span className="w-2 h-2 rounded-full mr-3 flex-shrink-0" style={{ background: data.dotColor }} />
+      <span
+        className="w-2 h-2 rounded-full mr-3 flex-shrink-0"
+        style={{ background: 'linear-gradient(135deg, var(--color-metallic-from), var(--color-metallic-to))' }}
+      />
       <div className="flex-1 min-w-0">
         <div className="text-sm font-semibold text-[var(--color-txt-primary)] truncate">{data.name}</div>
         <div className="text-[11px] text-[var(--color-txt-secondary)]">{data.meta}</div>
