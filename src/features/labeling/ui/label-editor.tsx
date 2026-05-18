@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { FLOW_LABELS, type FlowType } from '../model/types'
 import { useLabelStore } from '../model/label-store'
 import { useCategoryStore } from '../model/category-store'
@@ -22,11 +23,37 @@ export function LabelEditor({ transactionId, storeName, onClose }: LabelEditorPr
   const [tagInput, setTagInput] = useState('')
   const [tags, setTags] = useState<string[]>(label?.tags ?? [])
 
-  const ref = useRef<HTMLDivElement>(null)
+  const anchorRef = useRef<HTMLDivElement>(null)
+  const popupRef = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(false)
+  const [pos, setPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 })
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const updatePosition = useCallback(() => {
+    if (!anchorRef.current) return
+    const rect = anchorRef.current.getBoundingClientRect()
+    setPos({
+      top: rect.bottom + 8,
+      right: Math.max(16, window.innerWidth - rect.right),
+    })
+  }, [])
+
+  useEffect(() => {
+    updatePosition()
+    window.addEventListener('scroll', updatePosition, true)
+    window.addEventListener('resize', updatePosition)
+    return () => {
+      window.removeEventListener('scroll', updatePosition, true)
+      window.removeEventListener('resize', updatePosition)
+    }
+  }, [updatePosition])
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
+      if (popupRef.current && !popupRef.current.contains(e.target as Node)) {
         onClose()
       }
     }
@@ -64,98 +91,106 @@ export function LabelEditor({ transactionId, storeName, onClose }: LabelEditorPr
   const flowEntries = Object.entries(FLOW_LABELS) as [FlowType, string][]
 
   return (
-    <div
-      ref={ref}
-      className="absolute right-0 top-full mt-1 z-50 w-64 rounded-[14px] bg-[rgba(30,30,40,0.95)] backdrop-blur-[40px] border-[0.5px] border-[rgba(255,255,255,0.12)] shadow-[0_8px_32px_rgba(0,0,0,0.4)] p-3.5"
-    >
-      <div className="text-[11px] font-semibold text-[var(--color-txt-secondary)] mb-2">흐름</div>
-      <div className="flex flex-wrap gap-1 mb-3">
-        {flowEntries.map(([key, flowLabel]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setFlow(key)}
-            className={`text-[10px] px-2 py-1 rounded-md border-[0.5px] transition-colors cursor-pointer ${
-              flow === key
-                ? 'bg-[rgba(255,255,255,0.15)] border-[rgba(255,255,255,0.3)] text-white'
-                : 'bg-transparent border-[rgba(255,255,255,0.08)] text-[var(--color-txt-secondary)] hover:bg-[rgba(255,255,255,0.06)]'
-            }`}
-          >
-            {flowLabel}
-          </button>
-        ))}
-      </div>
+    <>
+      <div ref={anchorRef} className="absolute right-0 top-full" />
 
-      <div className="text-[11px] font-semibold text-[var(--color-txt-secondary)] mb-2">카테고리</div>
-      <div className="flex flex-wrap gap-1 mb-3 max-h-24 overflow-y-auto">
-        {categories.map((cat) => (
-          <button
-            key={cat.id}
-            type="button"
-            onClick={() => setCategory(cat.id)}
-            className={`text-[10px] px-2 py-1 rounded-md border-[0.5px] transition-colors cursor-pointer ${
-              category === cat.id
-                ? 'bg-[rgba(255,255,255,0.15)] border-[rgba(255,255,255,0.3)] text-white'
-                : 'bg-transparent border-[rgba(255,255,255,0.08)] text-[var(--color-txt-secondary)] hover:bg-[rgba(255,255,255,0.06)]'
-            }`}
-          >
-            {cat.icon} {cat.label}
-          </button>
-        ))}
-      </div>
+      {mounted && createPortal(
+        <div
+          ref={popupRef}
+          style={{ position: 'fixed', top: pos.top, right: pos.right }}
+          className="z-50 w-80 rounded-[18px] bg-[rgba(255,255,255,0.1)] backdrop-blur-[60px] backdrop-saturate-[1.8] border-[0.5px] border-[rgba(255,255,255,0.2)] shadow-[inset_0_0.5px_0_rgba(255,255,255,0.25),0_8px_32px_rgba(0,0,0,0.25)] p-5"
+        >
+          <div className="text-xs font-semibold text-[rgba(255,255,255,0.5)] mb-2.5 tracking-wide uppercase">흐름</div>
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            {flowEntries.map(([key, flowLabel]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setFlow(key)}
+                className={`text-xs px-3 py-1.5 rounded-[10px] border-[0.5px] transition-colors cursor-pointer ${
+                  flow === key
+                    ? 'bg-[rgba(255,255,255,0.2)] border-[rgba(255,255,255,0.35)] text-white font-medium'
+                    : 'bg-[rgba(255,255,255,0.05)] border-[rgba(255,255,255,0.12)] text-[rgba(255,255,255,0.7)] hover:bg-[rgba(255,255,255,0.1)]'
+                }`}
+              >
+                {flowLabel}
+              </button>
+            ))}
+          </div>
 
-      <div className="text-[11px] font-semibold text-[var(--color-txt-secondary)] mb-2">
-        태그 (최대 3개)
-      </div>
-      <div className="flex flex-wrap gap-1 mb-2">
-        {tags.map((tag) => (
-          <span
-            key={tag}
-            className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-[rgba(255,255,255,0.1)] text-[rgba(255,255,255,0.85)]"
-          >
-            {tag}
-            <button
-              type="button"
-              onClick={() => handleRemoveTag(tag)}
-              className="hover:text-white cursor-pointer"
-            >
-              ×
-            </button>
-          </span>
-        ))}
-      </div>
-      {tags.length < 3 && (
-        <div className="flex gap-1 mb-3">
-          <input
-            type="text"
-            value={tagInput}
-            onChange={(e) => setTagInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                handleAddTag()
-              }
-            }}
-            placeholder="태그 입력"
-            className="flex-1 text-[11px] px-2 py-1 rounded-md bg-[rgba(255,255,255,0.06)] border-[0.5px] border-[rgba(255,255,255,0.1)] text-white placeholder:text-[rgba(255,255,255,0.3)] outline-none focus:border-[rgba(255,255,255,0.25)]"
-          />
+          <div className="text-xs font-semibold text-[rgba(255,255,255,0.5)] mb-2.5 tracking-wide uppercase">카테고리</div>
+          <div className="flex flex-wrap gap-1.5 mb-4 max-h-28 overflow-y-auto">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setCategory(cat.id)}
+                className={`text-xs px-3 py-1.5 rounded-[10px] border-[0.5px] transition-colors cursor-pointer ${
+                  category === cat.id
+                    ? 'bg-[rgba(255,255,255,0.2)] border-[rgba(255,255,255,0.35)] text-white font-medium'
+                    : 'bg-[rgba(255,255,255,0.05)] border-[rgba(255,255,255,0.12)] text-[rgba(255,255,255,0.7)] hover:bg-[rgba(255,255,255,0.1)]'
+                }`}
+              >
+                {cat.icon} {cat.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="text-xs font-semibold text-[rgba(255,255,255,0.5)] mb-2.5 tracking-wide uppercase">
+            태그 (최대 3개)
+          </div>
+          <div className="flex flex-wrap gap-1.5 mb-2.5">
+            {tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-[8px] bg-[rgba(255,255,255,0.12)] border-[0.5px] border-[rgba(255,255,255,0.15)] text-white"
+              >
+                {tag}
+                <button
+                  type="button"
+                  onClick={() => handleRemoveTag(tag)}
+                  className="text-[rgba(255,255,255,0.5)] hover:text-white transition-colors cursor-pointer"
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+          {tags.length < 3 && (
+            <div className="flex gap-1.5 mb-4">
+              <input
+                type="text"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    handleAddTag()
+                  }
+                }}
+                placeholder="태그 입력"
+                className="flex-1 text-xs px-3 py-1.5 rounded-[10px] bg-[rgba(255,255,255,0.06)] border-[0.5px] border-[rgba(255,255,255,0.12)] text-white placeholder:text-[rgba(255,255,255,0.35)] outline-none focus:border-[rgba(255,255,255,0.3)] transition-colors"
+              />
+              <button
+                type="button"
+                onClick={handleAddTag}
+                className="text-xs px-3 py-1.5 rounded-[10px] bg-[rgba(255,255,255,0.08)] border-[0.5px] border-[rgba(255,255,255,0.12)] text-[rgba(255,255,255,0.6)] hover:bg-[rgba(255,255,255,0.14)] transition-colors cursor-pointer"
+              >
+                추가
+              </button>
+            </div>
+          )}
+
           <button
             type="button"
-            onClick={handleAddTag}
-            className="text-[10px] px-2 py-1 rounded-md bg-[rgba(255,255,255,0.08)] text-[var(--color-txt-secondary)] hover:bg-[rgba(255,255,255,0.12)] cursor-pointer"
+            onClick={handleSave}
+            className="w-full text-xs font-semibold py-2 rounded-[12px] bg-[rgba(255,255,255,0.15)] border-[0.5px] border-[rgba(255,255,255,0.25)] text-white hover:bg-[rgba(255,255,255,0.22)] transition-colors cursor-pointer"
           >
-            추가
+            저장
           </button>
-        </div>
+        </div>,
+        document.body,
       )}
-
-      <button
-        type="button"
-        onClick={handleSave}
-        className="w-full text-[11px] font-semibold py-1.5 rounded-lg bg-[rgba(100,160,255,0.2)] border-[0.5px] border-[rgba(100,160,255,0.3)] text-[rgba(140,190,255,0.95)] hover:bg-[rgba(100,160,255,0.3)] transition-colors cursor-pointer"
-      >
-        저장
-      </button>
-    </div>
+    </>
   )
 }

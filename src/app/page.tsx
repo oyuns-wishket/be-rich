@@ -180,8 +180,15 @@ export default function DashboardPage() {
     return filtered
   }, [transactions, domainFilter, dateRange.start, dateRange.end])
 
-  const reviewQueue = useLabelStore((s) => s.getReviewQueue())
-  const reviewIds = useMemo(() => new Set(reviewQueue), [reviewQueue])
+  const reviewIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const [id, label] of Object.entries(labels)) {
+      if (label.confidence < 0.7 && label.source !== 'user') {
+        ids.add(id)
+      }
+    }
+    return ids
+  }, [labels])
 
   const displayRows = useMemo(() =>
     filteredTransactions.map((tx) => {

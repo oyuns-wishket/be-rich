@@ -7,7 +7,13 @@ type ReviewBadgeProps = {
 }
 
 export function ReviewBadge({ className }: ReviewBadgeProps) {
-  const reviewCount = useLabelStore((s) => s.getReviewQueue().length)
+  const reviewCount = useLabelStore((s) => {
+    let count = 0
+    for (const label of Object.values(s.labels)) {
+      if (label.confidence < 0.7 && label.source !== 'user') count++
+    }
+    return count
+  })
 
   if (reviewCount === 0) return null
 
