@@ -301,8 +301,10 @@ export default function DashboardPage() {
             <div className="w-9" />
             <div className="w-5" />
             <div className="flex-1">내역</div>
-            <div className="w-28 text-right">금액</div>
-            <div className="w-14 text-center">라벨</div>
+            <div className="w-[200px] flex shrink-0">
+              <div className="w-28 text-right">금액</div>
+              <div className="flex-1 text-center">라벨</div>
+            </div>
           </div>
           {displayRows.length === 0 ? (
             <div className="px-5 py-8 text-center text-[13px] text-[var(--color-txt-secondary)]">
