@@ -58,9 +58,9 @@ export const useLabelStore = create<LabelState>()(
 
           const corrected: TransactionLabel = {
             ...existing,
-            ...(updates.flow && { flow: updates.flow }),
-            ...(updates.category && { category: updates.category }),
-            ...(updates.tags && { tags: updates.tags }),
+            ...(updates.flow !== undefined && { flow: updates.flow }),
+            ...(updates.category !== undefined && { category: updates.category }),
+            ...(updates.tags !== undefined && { tags: updates.tags }),
             source: 'user',
             confidence: 1,
           }
@@ -71,9 +71,13 @@ export const useLabelStore = create<LabelState>()(
             userTags: updates.tags,
           }
 
+          const dedupedCorrections = state.userCorrections.filter(
+            (c) => c.storeName !== storeName,
+          )
+
           return {
             labels: { ...state.labels, [transactionId]: corrected },
-            userCorrections: [...state.userCorrections, correction],
+            userCorrections: [...dedupedCorrections, correction],
           }
         }),
 

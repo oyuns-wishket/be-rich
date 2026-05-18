@@ -12,6 +12,7 @@ export type TransactionRowData = {
   dotColor: string
   tagCategory?: string
   tagLabel?: string
+  reviewPending?: boolean
 }
 
 type TransactionRowProps = {
@@ -50,7 +51,12 @@ export function TransactionRow({ data, checked, onCheckedChange, onTagClick, tag
             className="cursor-pointer hover:opacity-80 transition-opacity"
           >
             {data.tagCategory && data.tagLabel ? (
-              <span className="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[var(--color-tag-bg)] border-[0.5px] border-[var(--color-tag-border)] text-[rgba(255,255,255,0.85)]">
+              <span className={cn(
+                'inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-md border-[0.5px] text-[rgba(255,255,255,0.85)]',
+                data.reviewPending
+                  ? 'bg-[rgba(251,191,36,0.12)] border-[rgba(251,191,36,0.3)]'
+                  : 'bg-[var(--color-tag-bg)] border-[var(--color-tag-border)]',
+              )}>
                 {data.tagLabel}
               </span>
             ) : (
@@ -61,7 +67,12 @@ export function TransactionRow({ data, checked, onCheckedChange, onTagClick, tag
           </button>
         ) : (
           data.tagCategory && data.tagLabel ? (
-            <span className="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[var(--color-tag-bg)] border-[0.5px] border-[var(--color-tag-border)] text-[rgba(255,255,255,0.85)]">
+            <span className={cn(
+              'inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-md border-[0.5px] text-[rgba(255,255,255,0.85)]',
+              data.reviewPending
+                ? 'bg-[rgba(251,191,36,0.12)] border-[rgba(251,191,36,0.3)]'
+                : 'bg-[var(--color-tag-bg)] border-[var(--color-tag-border)]',
+            )}>
               {data.tagLabel}
             </span>
           ) : null

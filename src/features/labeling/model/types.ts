@@ -1,9 +1,7 @@
-export type FlowType =
-  | 'fixed-expense'
-  | 'variable-expense'
-  | 'irregular-expense'
-  | 'regular-income'
-  | 'irregular-income'
+import { FlowTypeSchema } from './ai-label-types'
+import type { z } from 'zod'
+
+export type FlowType = z.infer<typeof FlowTypeSchema>
 
 export const FLOW_LABELS: Record<FlowType, string> = {
   'fixed-expense': '고정비',

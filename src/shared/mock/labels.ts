@@ -1,8 +1,17 @@
-import type { TransactionLabel, FlowType } from '@/features/labeling/model/types'
 import { getMockBankTransactions } from './bank'
 import { getMockCardApprovals } from './card'
 
-type CategoryToFlow = Record<string, FlowType>
+type FlowValue = 'fixed-expense' | 'variable-expense' | 'irregular-expense' | 'regular-income' | 'irregular-income'
+
+type TransactionLabelData = {
+  flow: FlowValue
+  category: string
+  tags: string[]
+  confidence: number
+  source: 'ai' | 'user' | 'mixed'
+}
+
+type CategoryToFlow = Record<string, FlowValue>
 
 const CATEGORY_FLOW_MAP: CategoryToFlow = {
   salary: 'regular-income',
@@ -20,7 +29,7 @@ const CATEGORY_FLOW_MAP: CategoryToFlow = {
   investment: 'irregular-expense',
 }
 
-function bankDescToCategory(desc: string): { category: string; tags: string[]; flow: FlowType } {
+function bankDescToCategory(desc: string): { category: string; tags: string[]; flow: FlowValue } {
   if (desc.includes('급여')) return { category: 'salary', tags: ['급여'], flow: 'regular-income' }
   if (desc.includes('월세')) return { category: 'housing', tags: ['월세'], flow: 'fixed-expense' }
   if (desc.includes('관리비')) return { category: 'housing', tags: ['관리비'], flow: 'fixed-expense' }
@@ -37,8 +46,8 @@ function bankDescToCategory(desc: string): { category: string; tags: string[]; f
   return { category: 'other', tags: [], flow: 'variable-expense' }
 }
 
-export function generateMockLabels(): Record<string, TransactionLabel> {
-  const labels: Record<string, TransactionLabel> = {}
+export function generateMockLabels(): Record<string, TransactionLabelData> {
+  const labels: Record<string, TransactionLabelData> = {}
 
   const bankTxs = getMockBankTransactions()
   for (const tx of bankTxs) {

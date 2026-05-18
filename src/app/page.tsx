@@ -22,7 +22,7 @@ import {
   type UnifiedTransaction,
   type WidgetId,
 } from '@/features/dashboard'
-import { useLabelStore, useCategoryStore, DEFAULT_CATEGORIES } from '@/features/labeling'
+import { useLabelStore, useLabelingStore, useCategoryStore, DEFAULT_CATEGORIES, LabelEditor, ReviewBadge } from '@/features/labeling'
 import { isMockMode, generateMockLabels } from '@/shared/mock'
 import { formatKRW } from '@/shared/lib/format'
 
@@ -107,13 +107,15 @@ export default function DashboardPage() {
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set())
   const [dragIndex, setDragIndex] = useState<number | null>(null)
   const [overIndex, setOverIndex] = useState<number | null>(null)
+  const [editingTxId, setEditingTxId] = useState<string | null>(null)
 
   const { connectedId, institutions } = useConnectStore()
   const { transactions, bankAccounts, securitiesAccounts, insuranceContracts, totalBalance, securitiesTotal, insuranceTotal, isLoading, error, fetchAll } = useDashboardStore()
   const { getDateRange } = usePeriodStore()
   const { order, moveWidget } = useWidgetStore()
-  const labelStore = useLabelStore()
+  const labels = useLabelStore((s) => s.labels)
   const { getCategoryLabel } = useCategoryStore()
+  const { status: labelingStatus, autoLabel } = useLabelingStore()
 
   const loadData = useCallback(() => {
     if (!connectedId || institutions.length === 0) return
@@ -148,6 +150,14 @@ export default function DashboardPage() {
     bulkSetLabels(generateMockLabels())
   }, [transactions.length])
 
+  useEffect(() => {
+    if (isMockMode()) return
+    if (transactions.length === 0) return
+    if (labelingStatus !== 'idle') return
+    autoLabel(transactions)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- trigger on length change only, not reference
+  }, [transactions.length, labelingStatus, autoLabel])
+
   const domainFilter = DOMAIN_FILTER[activeSegment]
   const dateRange = getDateRange()
 
@@ -170,15 +180,21 @@ export default function DashboardPage() {
     return filtered
   }, [transactions, domainFilter, dateRange.start, dateRange.end])
 
-  const displayRows = filteredTransactions.map((tx) => {
-    const row = toTransactionRowData(tx)
-    const label = labelStore.labels[tx.id]
-    if (label) {
-      row.tagCategory = label.category
-      row.tagLabel = getCategoryLabel(label.category)
-    }
-    return row
-  })
+  const reviewQueue = useLabelStore((s) => s.getReviewQueue())
+  const reviewIds = useMemo(() => new Set(reviewQueue), [reviewQueue])
+
+  const displayRows = useMemo(() =>
+    filteredTransactions.map((tx) => {
+      const row = toTransactionRowData(tx)
+      const label = labels[tx.id]
+      if (label) {
+        row.tagCategory = label.category
+        row.tagLabel = getCategoryLabel(label.category)
+        row.reviewPending = reviewIds.has(tx.id)
+      }
+      return row
+    }),
+  [filteredTransactions, labels, getCategoryLabel, reviewIds])
 
   const toggleChecked = (id: string, checked: boolean) => {
     setCheckedIds((prev) => {
@@ -285,6 +301,20 @@ export default function DashboardPage() {
             onChange={setActiveSegment}
           />
           <PeriodFilter />
+          <div className="flex items-center gap-2">
+            <ReviewBadge />
+            <button
+              type="button"
+              onClick={() => {
+                useLabelingStore.getState().reset()
+                useLabelingStore.getState().autoLabel(transactions)
+              }}
+              disabled={labelingStatus === 'labeling'}
+              className="text-[11px] font-medium text-[var(--color-txt-secondary)] hover:text-[var(--color-txt-primary)] px-2.5 py-1 rounded-lg bg-[rgba(255,255,255,0.06)] border-[0.5px] border-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.1)] transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {labelingStatus === 'labeling' ? '분류 중...' : '재분류'}
+            </button>
+          </div>
         </div>
 
         <GlassCard className="overflow-hidden">
@@ -306,6 +336,16 @@ export default function DashboardPage() {
                 data={tx}
                 checked={checkedIds.has(tx.id)}
                 onCheckedChange={(checked) => toggleChecked(tx.id, checked)}
+                onTagClick={() => setEditingTxId(editingTxId === tx.id ? null : tx.id)}
+                tagSlot={
+                  editingTxId === tx.id ? (
+                    <LabelEditor
+                      transactionId={tx.id}
+                      storeName={tx.name}
+                      onClose={() => setEditingTxId(null)}
+                    />
+                  ) : undefined
+                }
               />
             ))
           )}
