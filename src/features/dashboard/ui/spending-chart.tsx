@@ -20,6 +20,7 @@ export function SpendingChart({ data, className }: SpendingChartProps) {
     .sort((a, b) => b.amount - a.amount)
 
   const max = sorted[0]?.amount ?? 0
+  const total = sorted.reduce((sum, item) => sum + item.amount, 0)
 
   return (
     <GlassCard className={cn('p-4', className)}>
@@ -36,8 +37,43 @@ export function SpendingChart({ data, className }: SpendingChartProps) {
           {sorted.map((item, idx) => {
             const widthPct = max > 0 ? (item.amount / max) * 100 : 0
             const opacity = Math.max(0.15, 1 - idx * 0.12)
+            const pct = total > 0 ? ((item.amount / total) * 100).toFixed(1) : '0.0'
             return (
-              <div key={item.category} className="flex items-center gap-2">
+              <div
+                key={item.category}
+                className="group relative flex items-center gap-2 rounded-lg transition-colors duration-150 hover:bg-[var(--color-row-hover)]"
+              >
+                {/* Glass tooltip */}
+                <div
+                  className={cn(
+                    'pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 w-max -translate-x-1/2 translate-y-1',
+                    'rounded-[12px] px-3 py-2',
+                    'bg-[var(--color-glass-bg)] backdrop-blur-[40px] backdrop-saturate-[1.8]',
+                    'border-[0.5px] border-[var(--color-glass-border)]',
+                    'shadow-[inset_0_0.5px_0_var(--color-glass-highlight),0_4px_12px_rgba(0,0,0,0.3)]',
+                    'opacity-0 transition-[opacity,transform] duration-200',
+                    'group-hover:opacity-100 group-hover:translate-y-0',
+                  )}
+                >
+                  <div className="flex items-center gap-1.5 mb-0.5">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ background: '#818cf8', opacity }}
+                    />
+                    <span className="text-[12px] font-medium text-[var(--color-txt-primary)]">
+                      {item.label}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[12px] font-bold text-[var(--color-txt-primary)]">
+                      {formatKRW(item.amount)}
+                    </span>
+                    <span className="text-[11px] text-[var(--color-txt-secondary)]">
+                      {pct}%
+                    </span>
+                  </div>
+                </div>
+
                 <div className="flex items-center gap-1.5 w-10 shrink-0">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
