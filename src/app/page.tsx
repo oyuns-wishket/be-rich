@@ -44,6 +44,14 @@ import {
   FeedbackSheet,
   FLOW_LABELS,
 } from '@/features/labeling'
+import {
+  useProfileStore,
+  useAdvisorStore,
+  ScoreCard,
+  GrassChart,
+  DailyReport,
+  ChatPanel,
+} from '@/features/advisor'
 import { isMockMode, generateMockLabels } from '@/shared/mock'
 import { formatKRW } from '@/shared/lib/format'
 
@@ -126,6 +134,8 @@ export default function DashboardPage() {
   const labels = useLabelStore((s) => s.labels)
   const { getCategoryLabel } = useCategoryStore()
   const { status: labelingStatus, autoLabel } = useLabelingStore()
+  const profile = useProfileStore((s) => s.profile)
+  const { scores: advisorScores, reports, isChecking, addScore, addReport, setChecking, setError: setAdvisorError, getLatestReport, getRecentScores } = useAdvisorStore()
 
   const loadData = useCallback(() => {
     if (!connectedId || institutions.length === 0) return
@@ -321,6 +331,65 @@ export default function DashboardPage() {
   const today = new Date()
   const dateStr = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`
 
+  const cashflowSummary = useMemo(() => ({
+    bankTotal,
+    cardTotal,
+    securitiesTotal,
+    insuranceTotal,
+    totalBalance,
+    spendingByCategory: spendingData,
+    flowBreakdown: flowData,
+  }), [bankTotal, cardTotal, securitiesTotal, insuranceTotal, totalBalance, spendingData, flowData])
+
+  const latestReport = getLatestReport()
+  const recentScores = getRecentScores(90)
+
+  const handleAdvisorCheck = async () => {
+    setChecking(true)
+    setAdvisorError(null)
+    try {
+      const todayTxs = transactions
+        .filter((t) => t.date === new Date().toISOString().slice(0, 10).replace(/-/g, ''))
+        .map((t) => ({ id: t.id, amount: t.amount, description: t.domain === 'card' ? t.storeName : t.description }))
+
+      const res = await fetch('/api/ai/advisor/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          profile,
+          cashflowSummary,
+          todayTransactions: todayTxs,
+          type: 'daily',
+        }),
+      })
+
+      if (!res.ok) throw new Error('점검 요청 실패')
+
+      const data = await res.json()
+      const report = data.report
+      const dateStr2 = data.date
+
+      addScore({ date: dateStr2, score: report.score, status: report.status })
+      addReport({ ...report, date: dateStr2, type: 'daily' })
+    } catch (e) {
+      setAdvisorError(e instanceof Error ? e.message : '점검 실패')
+    } finally {
+      setChecking(false)
+    }
+  }
+
+  const savingsIncome = useMemo(() => {
+    return transactions
+      .filter((t) => t.amount > 0)
+      .reduce((sum, t) => sum + t.amount, 0)
+  }, [transactions])
+
+  const savingsExpense = useMemo(() => {
+    return transactions
+      .filter((t) => t.amount < 0)
+      .reduce((sum, t) => sum + Math.abs(t.amount), 0)
+  }, [transactions])
+
   const handleDragStart = (index: number) => setDragIndex(index)
   const handleDragOver = (index: number) => setOverIndex(index)
   const handleDragEnd = () => {
@@ -403,46 +472,37 @@ export default function DashboardPage() {
         )
 
       case 'savings-progress':
-        return <SavingsProgress goal={0} current={0} />
+        return (
+          <SavingsProgress
+            goal={profile.savingsGoalMonthly}
+            current={Math.max(0, savingsIncome - savingsExpense)}
+          />
+        )
 
       case 'score':
         return (
-          <GlassCard className="p-4">
-            <p className="text-[13px] font-medium text-[var(--color-txt-secondary)] mb-3">금융 점수</p>
-            <p className="text-[12px] text-[var(--color-txt-secondary)] text-center py-4">
-              AI 어드바이저 연결 후 이용 가능
-            </p>
-          </GlassCard>
+          <ScoreCard
+            score={latestReport?.score ?? null}
+            status={latestReport?.status ?? null}
+            summary={latestReport?.summary}
+          />
         )
 
       case 'grass':
-        return (
-          <GlassCard className="p-4">
-            <p className="text-[13px] font-medium text-[var(--color-txt-secondary)] mb-3">잔디밭</p>
-            <p className="text-[12px] text-[var(--color-txt-secondary)] text-center py-4">
-              AI 어드바이저 연결 후 이용 가능
-            </p>
-          </GlassCard>
-        )
+        return <GrassChart scores={recentScores} />
 
       case 'daily-report':
         return (
-          <GlassCard className="p-4">
-            <p className="text-[13px] font-medium text-[var(--color-txt-secondary)] mb-3">데일리 리포트</p>
-            <p className="text-[12px] text-[var(--color-txt-secondary)] text-center py-4">
-              AI 어드바이저 연결 후 이용 가능
-            </p>
-          </GlassCard>
+          <DailyReport
+            report={latestReport}
+            isChecking={isChecking}
+            onCheck={handleAdvisorCheck}
+          />
         )
 
       case 'ai-chat':
         return (
-          <GlassCard className="p-4">
-            <p className="text-[13px] font-medium text-[var(--color-txt-secondary)] mb-3">AI 채팅</p>
-            <p className="text-[12px] text-[var(--color-txt-secondary)] text-center py-4">
-              AI 어드바이저 연결 후 이용 가능
-            </p>
-          </GlassCard>
+          <ChatPanel cashflowSummary={cashflowSummary} />
         )
 
       case 'transactions':
@@ -539,6 +599,12 @@ export default function DashboardPage() {
           >
             ＋ 위젯
           </button>
+          <a
+            href="/profile"
+            className="text-[12px] font-medium text-[var(--color-txt-secondary)] hover:text-[var(--color-txt-primary)] transition-colors px-3 py-1.5 rounded-lg bg-[rgba(255,255,255,0.06)] border-[0.5px] border-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.1)]"
+          >
+            프로필
+          </a>
           <a
             href="/connect"
             className="text-[12px] font-medium text-[var(--color-txt-secondary)] hover:text-[var(--color-txt-primary)] transition-colors px-3 py-1.5 rounded-lg bg-[rgba(255,255,255,0.06)] border-[0.5px] border-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.1)]"
