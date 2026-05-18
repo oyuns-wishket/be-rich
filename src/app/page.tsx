@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   AppShell,
@@ -10,6 +10,7 @@ import {
   TransactionRow,
   type TransactionRowData,
   AmountText,
+  GlassSpinner,
 } from '@/shared/ui'
 import { useConnectStore } from '@/features/connect'
 import {
@@ -27,6 +28,7 @@ import { isMockMode, generateMockLabels } from '@/shared/mock'
 import { formatKRW } from '@/shared/lib/format'
 
 const SEGMENTS = ['전체', '은행', '카드', '증권', '보험']
+const PAGE_SIZE = 20
 const DOMAIN_FILTER: Record<number, string | null> = {
   0: null,
   1: 'bank',
@@ -89,6 +91,8 @@ export default function DashboardPage() {
   const [overIndex, setOverIndex] = useState<number | null>(null)
   const [editingTxId, setEditingTxId] = useState<string | null>(null)
   const [showFeedbackSheet, setShowFeedbackSheet] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const sentinelRef = useRef<HTMLDivElement>(null)
 
   const { connectedId, institutions } = useConnectStore()
   const { transactions, bankAccounts, securitiesAccounts, insuranceContracts, totalBalance, securitiesTotal, insuranceTotal, isLoading, error, fetchAll } = useDashboardStore()
@@ -142,6 +146,11 @@ export default function DashboardPage() {
   const domainFilter = DOMAIN_FILTER[activeSegment]
   const dateRange = getDateRange()
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional pagination reset on filter change
+    setVisibleCount(PAGE_SIZE)
+  }, [activeSegment, dateRange.start, dateRange.end])
+
   const filteredTransactions = useMemo(() => {
     const sorted = [...transactions].sort((a, b) => {
       const dateCompare = b.date.localeCompare(a.date)
@@ -183,6 +192,26 @@ export default function DashboardPage() {
       return row
     }),
   [filteredTransactions, labels, getCategoryLabel, reviewIds])
+
+  const slicedRows = useMemo(() => displayRows.slice(0, visibleCount), [displayRows, visibleCount])
+  const hasMore = visibleCount < displayRows.length
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    if (!sentinel) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, displayRows.length))
+        }
+      },
+      { rootMargin: '200px' },
+    )
+
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [displayRows.length])
 
   const toggleChecked = (id: string, checked: boolean) => {
     setCheckedIds((prev) => {
@@ -311,7 +340,7 @@ export default function DashboardPage() {
               {isLoading ? '거래내역을 불러오는 중...' : '거래내역이 없습니다'}
             </div>
           ) : (
-            displayRows.map((tx) => (
+            slicedRows.map((tx) => (
               <TransactionRow
                 key={tx.id}
                 data={tx}
@@ -330,6 +359,11 @@ export default function DashboardPage() {
                 }
               />
             ))
+          )}
+          {hasMore && (
+            <div ref={sentinelRef}>
+              <GlassSpinner label="더 불러오는 중..." />
+            </div>
           )}
         </GlassCard>
 
