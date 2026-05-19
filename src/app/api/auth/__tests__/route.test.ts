@@ -60,8 +60,7 @@ describe('DELETE /api/auth', () => {
   })
 
   it('returns 200 and deletes session cookie', async () => {
-    const req = new Request('http://localhost/api/auth', { method: 'DELETE' })
-    const res = await DELETE(req)
+    const res = await DELETE()
     expect(res.status).toBe(200)
     expect(mockDelete).toHaveBeenCalledWith('be-rich-session')
   })

@@ -37,6 +37,7 @@ export const useLabelStore = create<LabelState>()(
 
       removeLabel: (transactionId) =>
         set((state) => {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
           const { [transactionId]: _, ...rest } = state.labels
           return { labels: rest }
         }),

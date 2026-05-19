@@ -1,9 +1,33 @@
+import { z } from 'zod'
 import { streamClaude } from '@/shared/api/claude-client'
+
+const chatSchema = z.object({
+  message: z.string().max(2000),
+  history: z
+    .array(
+      z.object({
+        role: z.string(),
+        content: z.string(),
+      }),
+    )
+    .max(50)
+    .default([]),
+  profile: z.unknown().optional(),
+  cashflowSummary: z.unknown().optional(),
+  recentScores: z.unknown().optional(),
+})
 
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { message, history = [], profile, cashflowSummary, recentScores } = body
+    const parsed = chatSchema.safeParse(body)
+    if (!parsed.success) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid request', details: parsed.error.flatten() }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } },
+      )
+    }
+    const { message, history, profile, cashflowSummary, recentScores } = parsed.data
 
     const systemPrompt = `너는 "Be Rich" 앱의 금융 어드바이저다.
 사용자의 실제 금융 데이터를 기반으로 조언한다.

@@ -8,6 +8,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test-setup.ts'],
+    alias: {
+      'server-only': resolve(__dirname, './src/__mocks__/server-only.ts'),
+    },
   },
   resolve: {
     alias: {

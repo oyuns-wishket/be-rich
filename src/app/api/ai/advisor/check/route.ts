@@ -1,5 +1,13 @@
+import { z } from 'zod'
 import { NextResponse } from 'next/server'
 import { callClaude } from '@/shared/api/claude-client'
+
+const checkSchema = z.object({
+  profile: z.record(z.string(), z.any()).optional(),
+  cashflowSummary: z.record(z.string(), z.any()).optional(),
+  todayTransactions: z.array(z.unknown()).optional(),
+  type: z.enum(['daily', 'weekly', 'monthly']).default('daily'),
+})
 
 type CheckReport = {
   score: number
@@ -13,7 +21,14 @@ type CheckReport = {
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { profile, cashflowSummary, todayTransactions, type = 'daily' } = body
+    const parsed = checkSchema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Invalid request', details: parsed.error.flatten() },
+        { status: 400 },
+      )
+    }
+    const { profile, cashflowSummary, todayTransactions, type } = parsed.data
 
     const periodLabel =
       type === 'weekly' ? '이번 주' : type === 'monthly' ? '이번 달' : '오늘'

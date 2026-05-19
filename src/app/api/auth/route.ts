@@ -35,6 +35,7 @@ export async function POST(request: Request) {
   const cookieStore = await cookies()
   cookieStore.set(SESSION_COOKIE, SESSION_VALUE, {
     httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
   })

@@ -21,6 +21,7 @@ export function PeriodFilter({ className }: { className?: string }) {
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 })
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- SSR hydration detection
     setMounted(true)
   }, [])
 

@@ -27,7 +27,7 @@ type WidgetShellProps = {
 }
 
 export function WidgetShell({
-  id,
+  id: _id,
   width,
   index,
   onDragStart,

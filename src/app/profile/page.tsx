@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { AppShell, GlassCard } from '@/shared/ui'
 import { useProfileStore, type InvestmentStyle } from '@/features/advisor'
 import { DEFAULT_CATEGORIES } from '@/features/labeling'
@@ -30,12 +31,12 @@ export default function ProfilePage() {
       title={'프로필'}
       date=""
       action={
-        <a
+        <Link
           href="/"
           className="text-[12px] font-medium text-[var(--color-txt-secondary)] hover:text-[var(--color-txt-primary)] transition-colors px-3 py-1.5 rounded-lg bg-[rgba(255,255,255,0.06)] border-[0.5px] border-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.1)]"
         >
           {'대시보드'}
-        </a>
+        </Link>
       }
     >
       <div className="space-y-4 max-w-lg mx-auto">

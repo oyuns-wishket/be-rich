@@ -15,13 +15,16 @@ export function FeedbackSheet({ visible, loading, onApply, onDismiss }: Feedback
   const [show, setShow] = useState(false)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- SSR hydration detection
     setMounted(true)
   }, [])
 
   useEffect(() => {
     if (visible) {
+       
       requestAnimationFrame(() => setShow(true))
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- animation trigger on visibility change
       setShow(false)
     }
   }, [visible])

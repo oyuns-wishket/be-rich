@@ -1,3 +1,4 @@
+import 'server-only'
 import crypto from 'crypto'
 import { codefConfig } from '@/shared/config/codef'
 

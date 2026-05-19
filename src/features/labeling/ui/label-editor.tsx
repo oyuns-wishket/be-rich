@@ -30,6 +30,7 @@ export function LabelEditor({ transactionId, storeName, onClose, onCorrected }: 
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 })
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- SSR hydration detection
     setMounted(true)
   }, [])
 

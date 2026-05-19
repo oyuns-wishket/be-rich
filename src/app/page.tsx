@@ -17,7 +17,6 @@ import {
   useDashboardStore,
   usePeriodStore,
   PeriodFilter,
-  SpendingChart,
   type UnifiedTransaction,
 } from '@/features/dashboard'
 import {
@@ -27,7 +26,6 @@ import {
   WidgetPicker,
   WidgetSettings,
   type WidgetConfig,
-  type WidgetType,
 } from '@/features/dashboard-builder'
 import { FlowDonut } from '@/features/dashboard-builder/ui/widgets/flow-donut'
 import { CategoryBar } from '@/features/dashboard-builder/ui/widgets/category-bar'
@@ -135,7 +133,7 @@ export default function DashboardPage() {
   const { getCategoryLabel } = useCategoryStore()
   const { status: labelingStatus, autoLabel } = useLabelingStore()
   const profile = useProfileStore((s) => s.profile)
-  const { scores: advisorScores, reports, isChecking, addScore, addReport, setChecking, setError: setAdvisorError, getLatestReport, getRecentScores } = useAdvisorStore()
+  const { isChecking, addScore, addReport, setChecking, setError: setAdvisorError, getLatestReport, getRecentScores } = useAdvisorStore()
 
   const loadData = useCallback(() => {
     if (!connectedId || institutions.length === 0) return
